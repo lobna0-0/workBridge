@@ -1,0 +1,107 @@
+<div class="dashboard-layout">
+  <div class="page-content">
+
+    <div class="page-title">
+      <h1>All Notifications</h1>
+      <p>Platform notifications overview for admin.</p>
+    </div>
+
+    <div *ngIf="hasError" class="error-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <p>Unable to load notifications.</p>
+      <button class="retry-btn" (click)="retryLoad()">Retry</button>
+    </div>
+
+    <div class="table-toolbar" *ngIf="!hasError">
+      <div class="search-input">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Search title or message..." 
+               [(ngModel)]="notificationSearch" (input)="filterNotifications()" />
+      </div>
+      <select [(ngModel)]="notificationTypeFilter" (change)="filterNotifications()" class="filter-select">
+        <option value="">All Types</option>
+        <option value="proposal">Proposal</option>
+        <option value="payment">Payment</option>
+        <option value="report">Report</option>
+        <option value="system">System</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table class="data-table" *ngIf="!isLoading">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Message</th>
+            <th>Type</th>
+            <th>Read</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="filteredNotifications.length === 0">
+            <td colspan="6" class="empty-row">
+              <p>No notifications match your filters</p>
+            </td>
+          </tr>
+          <tr *ngFor="let n of paginatedNotifications">
+            <td class="font-medium">{{ n.title }}</td>
+            <td class="max-w-md">{{ n.message }}</td>
+            <td>
+              <span class="type-badge" [ngClass]="n.type">
+                {{ n.type | titlecase }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="{'read': n.is_read, 'unread': !n.is_read}">
+                {{ n.is_read ? 'Read' : 'Unread' }}
+              </span>
+            </td>
+            <td class="text-muted">{{ n.formattedDate }}</td>
+            <td>
+              <div class="action-btns">
+                <button *ngIf="!n.is_read" class="icon-btn success" (click)="markAsRead(n.id)" title="Mark as Read">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+                <button class="icon-btn danger" (click)="deleteNotification(n.id)" title="Delete">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <app-pagination
+  [totalItems]="filteredNotifications.length"
+  [pageSize]="pageSize"
+  [currentPage]="notificationsPage"
+  (pageChange)="notificationsPage = $event">
+</app-pagination>
+
+      <div *ngIf="isLoading" class="skeleton-table">
+        <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+          <div class="skeleton-text"></div>
+          <div class="skeleton-text"></div>
+          <div class="skeleton-badge"></div>
+          <div class="skeleton-badge"></div>
+          <div class="skeleton-text short"></div>
+          <div class="skeleton-actions"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

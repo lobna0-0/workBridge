@@ -1,0 +1,105 @@
+<div class="dashboard-layout">
+  <div class="page-content">
+
+    <div class="page-title">
+      <h1>All Payments</h1>
+      <p>Platform-wide payment transactions overview.</p>
+    </div>
+
+    <div *ngIf="hasError" class="error-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <p>Unable to load payments.</p>
+      <button class="retry-btn" (click)="retryLoad()">Retry</button>
+    </div>
+
+    <div class="table-toolbar" *ngIf="!hasError">
+      <div class="search-input">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Search by ID or project..." 
+               [(ngModel)]="paymentSearch" (input)="filterPayments()" />
+      </div>
+      <select [(ngModel)]="paymentStatusFilter" (change)="filterPayments()" class="filter-select">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="paid">Paid</option>
+        <option value="refunded">Refunded</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table class="data-table" *ngIf="!isLoading">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Project</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="filteredPayments.length === 0">
+            <td colspan="6" class="empty-row">
+              <p>No payments match your filters</p>
+            </td>
+          </tr>
+          <tr *ngFor="let p of paginatedPayments">
+            <td class="font-mono">#{{ p.id }}</td>
+            <td>{{ p.project_title }}</td>
+            <td class="text-green font-semibold">${{ p.amount.toLocaleString() }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="p.status">
+                {{ p.status | titlecase }}
+              </span>
+            </td>
+            <td class="text-muted">{{ p.created_at | date:'mediumDate' }}</td>
+            <td>
+              <div class="action-btns">
+                <button class="icon-btn info" (click)="viewPaymentDetails(p.id)" title="View Details">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                  </svg>
+                </button>
+                <button class="icon-btn danger" (click)="deletePayment(p.id)" title="Refund/Delete">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5l7 7-7 7"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+<app-pagination
+  [totalItems]="filteredPayments.length"
+  [pageSize]="pageSize"
+  [currentPage]="paymentsPage"
+  (pageChange)="paymentsPage = $event">
+</app-pagination>
+
+      <div *ngIf="isLoading" class="skeleton-table">
+        <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+          <div class="skeleton-text short"></div>
+          <div class="skeleton-text"></div>
+          <div class="skeleton-text short"></div>
+          <div class="skeleton-badge"></div>
+          <div class="skeleton-text short"></div>
+          <div class="skeleton-actions"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,194 @@
+<!-- View Freelancer Profile Page - Read Only View for Clients -->
+<div class="profile-page">
+
+  <!-- Page Title -->
+  <div class="page-header">
+    <button class="back-button" (click)="onBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+      <span>Back to Freelancers</span>
+    </button>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorLoading" class="error-container">
+    <div class="error-card">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      <h2>Oops! Something went wrong</h2>
+      <p>{{ errorMessage }}</p>
+      <button class="btn btn-primary" (click)="onBack()">Go Back</button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading && !errorLoading" class="profile-grid">
+    <div class="profile-card profile-card-left">
+      <div class="skeleton-avatar-large"></div>
+      <div class="skeleton-text center" style="width: 70%; margin: 16px auto 8px;"></div>
+      <div class="skeleton-text short center" style="width: 40%; margin: 0 auto;"></div>
+      <div class="skeleton-text short center" style="width: 50%; margin: 12px auto 0;"></div>
+    </div>
+    <div class="profile-card profile-card-right">
+      <div class="skeleton-text" style="width: 30%; margin-bottom: 20px;"></div>
+      <div class="skeleton-input-row">
+        <div class="skeleton-text" style="width: 100%; height: 40px; margin-bottom: 16px;"></div>
+      </div>
+      <div class="skeleton-input-row">
+        <div class="skeleton-text" style="width: 100%; height: 100px; margin-bottom: 16px;"></div>
+      </div>
+      <div class="skeleton-text short" style="width: 60%; margin-bottom: 16px;"></div>
+      <div class="skeleton-text" style="width: 100%; height: 60px;"></div>
+    </div>
+  </div>
+
+  <!-- Profile Content -->
+  <div *ngIf="!isLoading && !errorLoading && freelancer" class="profile-grid">
+
+    <!-- Left Column: Profile Card -->
+    <div class="profile-card profile-card-left">
+      <!-- Avatar Section -->
+      <div class="avatar-section">
+        <div class="avatar-wrapper" [style.background-color]="getAvatarColor(freelancer?.name || '')">
+          <img *ngIf="freelancer?.image" [src]="freelancer.image" class="profile-avatar" alt="Profile" />
+          <span *ngIf="!freelancer?.image" class="avatar-initials">{{ getInitials(freelancer?.name || '') }}</span>
+        </div>
+      </div>
+
+      <!-- Profile Meta -->
+      <div class="profile-meta">
+        <h2 class="profile-name">{{ freelancer?.name || 'Freelancer' }}</h2>
+        <span class="role-badge">Freelancer</span>
+
+        <!-- Rating -->
+        <div class="rating-row" *ngIf="freelancer?.rating !== undefined && freelancer?.rating !== null">
+          <div class="stars">
+            <svg *ngFor="let filled of getStarArray(freelancer?.rating)" width="16" height="16" viewBox="0 0 24 24"
+                 [attr.fill]="filled ? '#f59e0b' : 'none'"
+                 [attr.stroke]="filled ? '#f59e0b' : '#d1d5db'"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <span class="rating-value">{{ formatRating(freelancer?.rating) }}</span>
+        </div>
+
+        <!-- Email -->
+        <div class="profile-email">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+          <span>{{ freelancer?.email || 'No email' }}</span>
+        </div>
+      </div>
+
+      <!-- Bio Section -->
+      <div class="bio-section" *ngIf="freelancer?.bio">
+        <h3>About</h3>
+        <p>{{ freelancer?.bio }}</p>
+        <span class="char-counter">{{ bioLength }}/500</span>
+      </div>
+
+      <!-- Skills Section -->
+      <div class="skills-section" *ngIf="freelancerSkills.length > 0">
+        <h3>Skills</h3>
+        <div class="skills-chips">
+          <span *ngFor="let skill of freelancerSkills" class="skill-chip readonly">
+            {{ skill?.name }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Details & Actions -->
+    <div class="profile-card profile-card-right">
+      <h3 class="card-heading">Profile Details</h3>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value">{{ completedJobsCount }}</div>
+          <div class="stat-label">Jobs Completed</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">
+  {{
+    freelancer?.rating !== undefined &&
+    freelancer?.rating !== null
+      ? formatRating(freelancer?.rating)
+      : '—'
+  }}
+</div>
+          <div class="stat-label">Rating</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">{{ freelancerSkills.length }}</div>
+          <div class="stat-label">Skills</div>
+        </div>
+      </div>
+
+      <!-- Recent Projects (if any) -->
+      <div class="projects-section" *ngIf="freelancerProposals.length > 0">
+        <h3>Recent Projects</h3>
+        <div class="project-list">
+          <div *ngFor="let proposal of freelancerProposals" class="project-item">
+            <div class="project-info">
+              <span class="project-title">{{ proposal?.project?.title || 'Project' }}</span>
+              <span class="project-status" [class.completed]="proposal.status === 'completed'" [class.hired]="proposal.status === 'hired'">
+                {{ proposal.status === 'hired' ? 'In Progress' : 'Completed' }}
+              </span>
+            </div>
+            <span class="project-date">
+              {{ formatDate(proposal?.updatedAt || proposal?.updated_at) }}
+            </span>
+          </div>
+        </div>
+      </div>
+      <!-- Portfolio Section — read-only for clients -->
+<div *ngIf="freelancer?.id">
+  <app-portfolio-section
+    [freelancerId]="freelancer.id"
+    [canAdd]="false"
+    [canDelete]="false">
+  </app-portfolio-section>
+</div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <button 
+          type="button" 
+          class="btn btn-primary" 
+          (click)="contactFreelancer()"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          <span>Contact Freelancer</span>
+        </button>
+      </div>
+
+      <!-- Profile Info -->
+      <div class="profile-info-grid">
+        <div class="info-item">
+          <span class="info-label">Member since</span>
+          <span class="info-value">
+            {{ formatDate(freelancer?.createdAt || freelancer?.created_at) }}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Profile ID</span>
+          <span class="info-value">#{{ freelancer?.id }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Data State -->
+  <div *ngIf="!isLoading && !errorLoading && !freelancer" class="empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+    <h2>Freelancer Not Found</h2>
+    <p>We couldn't find the freelancer you're looking for.</p>
+    <button class="btn btn-primary" (click)="onBack()">Go Back</button>
+  </div>
+</div>
+<app-alert
+  [visible]="showAlert"
+  [title]="alertTitle"
+  [message]="alertMessage"
+  [type]="alertType"
+  (close)="closeAlert()">
+</app-alert>

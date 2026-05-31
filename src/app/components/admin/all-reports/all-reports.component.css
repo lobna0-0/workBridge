@@ -1,0 +1,95 @@
+/* Dashboard compatible styles */
+
+.table-toolbar {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  align-items: center;
+}
+
+.type-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.status-badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.status-badge.pending { background: #fef3c7; color: #92400e; }
+.status-badge.resolved { background: #d1fae5; color: #065f46; }
+.status-badge.ignored { background: #f3f4f6; color: #6b7280; }
+
+.action-btns {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.icon-btn:hover { transform: translateY(-1px); }
+.icon-btn.success { color: #10b981; background: rgba(16,185,129,0.1); }
+.icon-btn.success:hover { background: rgba(16,185,129,0.2); }
+.icon-btn.muted { color: #6b7280; background: rgba(107,114,128,0.1); }
+.icon-btn.muted:hover { background: rgba(107,114,128,0.2); }
+.icon-btn.danger { color: #dc2626; background: rgba(220,38,38,0.1); }
+.icon-btn.danger:hover { background: rgba(220,38,38,0.2); }
+
+.skeleton-table {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 80px 2fr 150px 100px 120px 120px;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.skeleton-text, .skeleton-badge, .skeleton-actions {
+  height: 32px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+.skeleton-text { width: 100%; }
+.skeleton-badge { width: 80px; }
+.skeleton-actions { width: 100px; display: flex; gap: 0.25rem; }
+.skeleton-actions > div { flex: 1; height: 32px; border-radius: 6px; }
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.max-w-xs {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+

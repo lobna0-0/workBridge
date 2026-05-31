@@ -1,0 +1,34 @@
+<div class="pagination" aria-label="Pagination">
+
+  <button 
+    class="page-btn"
+    type="button"
+    (click)="changePage(currentPage - 1)"
+    [disabled]="currentPage === 1" 
+    aria-label="Previous page">
+    ‹ Prev
+  </button>
+
+  <ng-container *ngFor="let page of pages()">
+    <span *ngIf="page === -1" class="page-dots">&hellip;</span>
+    <button
+      *ngIf="page !== -1"
+      type="button"
+      class="page-number"
+      [class.active]="page === currentPage"
+      (click)="changePage(page)"
+      [attr.aria-current]="page === currentPage ? 'page' : null">
+      {{ page }}
+    </button>
+  </ng-container>
+
+  <button 
+    class="page-btn"
+    type="button"
+    (click)="changePage(currentPage + 1)"
+    [disabled]="currentPage === totalPages" 
+    aria-label="Next page">
+    Next ›
+  </button>
+
+</div>

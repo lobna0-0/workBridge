@@ -1,0 +1,154 @@
+<div class="proposals-page">
+
+  <div class="page-title">
+    <h1>My Proposals</h1>
+    <p>Track the status of your job applications.</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="hasError" class="error-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <p>Unable to load proposals.</p>
+    <button class="retry-btn" (click)="retryLoad()">Retry</button>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs" *ngIf="!hasError">
+    <button
+      *ngFor="let f of statusFilters"
+      class="filter-tab"
+      [class.active]="statusFilter === f.key"
+      (click)="setFilter(f.key)">
+      {{ f.label }}
+      <span class="filter-count">{{ getProposalCount(f.key) }}</span>
+    </button>
+  </div>
+
+  <!-- Skeleton -->
+  <div class="proposals-list" *ngIf="isLoading">
+    <div *ngFor="let _ of [1,2,3]" class="proposal-card skeleton-card">
+      <div class="proposal-card-header">
+        <div style="flex:1">
+          <div class="skeleton-text" style="width:60%"></div>
+          <div class="skeleton-text short" style="width:30%"></div>
+        </div>
+        <div class="skeleton-text" style="width:70px;height:24px;border-radius:12px;"></div>
+      </div>
+      <div class="skeleton-text" style="width:100%"></div>
+      <div class="skeleton-text short" style="width:80%"></div>
+    </div>
+  </div>
+
+
+
+  <!-- List -->
+  <div class="proposals-list" *ngIf="!hasError && !isLoading">
+
+    <!-- Empty -->
+    <div *ngIf="filteredProposals.length === 0" class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+      </svg>
+      <p>No proposals found.</p>
+      <a routerLink="/freelancer/find-work" class="empty-link">Browse Jobs</a>
+    </div>
+
+    <div
+      *ngFor="let proposal of paginatedProposals"
+      class="proposal-card"
+      [class.card-accepted]="proposal.status === 'accepted'"
+      [class.card-rejected]="proposal.status === 'rejected'">
+
+      <!-- Header -->
+      <div class="proposal-card-header">
+        <div class="proposal-header-info">
+          <h4 class="proposal-card-title">{{ proposal.projectTitle }}</h4>
+          <span class="proposal-card-date">Sent {{ proposal.date }}</span>
+        </div>
+        <span class="proposal-status-badge" [ngClass]="proposal.status">
+          <!-- status icons -->
+          <svg *ngIf="proposal.status === 'accepted'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <svg *ngIf="proposal.status === 'rejected'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <svg *ngIf="proposal.status === 'pending'" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          {{ proposal.status | titlecase }}
+        </span>
+      </div>
+
+      <!-- Cover Letter -->
+      <p class="proposal-cover-letter" *ngIf="proposal.coverLetter">
+        {{ proposal.coverLetter | slice:0:200 }}{{ proposal.coverLetter.length > 200 ? '...' : '' }}
+      </p>
+
+      <!-- Meta -->
+      <div class="proposal-card-meta">
+        <div class="meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span>{{ proposal.bidAmount }}</span>
+        </div>
+        <div class="meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span>{{ proposal.deliveryTime }} day{{ proposal.deliveryTime !== 1 ? 's' : '' }} delivery</span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="proposal-card-actions">
+        <button class="btn-view" (click)="navigateToProject(proposal.projectId)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          View Job
+        </button>
+
+        <!-- Accepted banner -->
+        <div *ngIf="proposal.status === 'accepted'" class="accepted-banner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Proposal accepted — check your projects
+        </div>
+
+        <!-- Rejected banner -->
+        <div *ngIf="proposal.status === 'rejected'" class="rejected-banner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Not selected for this project
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  <!-- Pagination (hide while skeleton if you prefer; keeping it visible only when not loading) -->
+  <div *ngIf="!hasError && !isLoading">
+    <app-pagination
+      [totalItems]="filteredProposals.length"
+      [pageSize]="pageSize"
+      [currentPage]="proposalsPage"
+      (pageChange)="proposalsPage = $event"
+    ></app-pagination>
+  </div>
+</div>
+

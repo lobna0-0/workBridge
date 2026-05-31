@@ -1,0 +1,118 @@
+<div class="dashboard-layout">
+  <div class="page-content">
+
+    <div class="page-title">
+      <h1>All Reports</h1>
+      <p>Review and manage user-submitted reports.</p>
+    </div>
+
+    <div *ngIf="hasError" class="error-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <p>Unable to load reports.</p>
+      <button class="retry-btn" (click)="retryLoad()">Retry</button>
+    </div>
+
+    <div class="table-toolbar" *ngIf="!hasError">
+      <div class="search-input">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Search by reason or reporter..." 
+               [(ngModel)]="reportSearch" (input)="filterReports()" />
+      </div>
+      <select [(ngModel)]="reportStatusFilter" (change)="filterReports()" class="filter-select">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="resolved">Resolved</option>
+        <option value="ignored">Ignored</option>
+      </select>
+    </div>
+
+    <div class="table-card">
+      <table class="data-table" *ngIf="!isLoading">
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Reason</th>
+            <th>Reporter</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="filteredReports.length === 0">
+            <td colspan="6" class="empty-row">
+              <p>No reports match your filters</p>
+            </td>
+          </tr>
+          <tr *ngFor="let r of paginatedReports">
+
+            <td>
+              <span class="type-badge" [ngClass]="r.type">
+                {{ r.type | titlecase }}
+              </span>
+            </td>
+            <td class="max-w-xs">{{ r.reason }}</td>
+            <td>{{ r.reporterName }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="r.status">
+                {{ r.status | titlecase }}
+              </span>
+            </td>
+            <td class="text-muted">{{ r.date }}</td>
+            <td>
+              <div class="action-btns" *ngIf="r.status === 'pending'">
+                <button class="icon-btn success" (click)="resolveReport(r.id)" title="Resolve">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+                <button class="icon-btn muted" (click)="ignoreReport(r.id)" title="Ignore">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+              <span *ngIf="r.status !== 'pending'" class="text-muted text-xs">
+                {{ r.status | titlecase }}
+              </span>
+              <button *ngIf="r.status !== 'pending'" class="icon-btn danger" (click)="deleteReport(r.id)" title="Delete">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <app-pagination
+        [totalItems]="filteredReports.length"
+        [pageSize]="pageSize"
+        [currentPage]="reportsPage"
+        (pageChange)="reportsPage = $event">
+      </app-pagination>
+
+      <div *ngIf="isLoading" class="skeleton-table">
+
+        <div class="skeleton-row" *ngFor="let i of [1,2,3,4,5]">
+          <div class="skeleton-badge"></div>
+          <div class="skeleton-text"></div>
+          <div class="skeleton-text short"></div>
+          <div class="skeleton-badge"></div>
+          <div class="skeleton-text short"></div>
+          <div class="skeleton-actions"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

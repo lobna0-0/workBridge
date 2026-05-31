@@ -1,0 +1,60 @@
+<div class="payment-card">
+
+  <!-- Success State -->
+  <div *ngIf="success" class="success-box">
+    <div class="success-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h4>Payment Successful!</h4>
+    <p>The freelancer has been notified and will begin work on the project.</p>
+    <button class="btn-new-payment" (click)="resetForm()">Make Another Payment</button>
+  </div>
+
+  <!-- Payment Form -->
+  <div *ngIf="!success" class="payment-form">
+    <h3>Complete Payment</h3>
+    <p class="amount">Amount to pay: <strong>${{ amount | number: '1.2-2' }}</strong></p>
+
+    <!-- Error Alert -->
+    <div *ngIf="error" class="error-box" role="alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      <span>{{ error }}</span>
+    </div>
+
+    <!-- Stripe Card Input -->
+    <div class="card-wrapper">
+      <label for="card-element">Card Details</label>
+      <div #cardElement id="card-element" aria-label="Card details input"></div>
+    </div>
+
+    <!-- Pay Button -->
+    <button
+      class="pay-btn"
+      (click)="pay()"
+      [disabled]="loading || !amount || !cardComplete">
+      
+      <span *ngIf="!loading">
+        Pay ${{ amount | number: '1.2-2' }}
+      </span>
+
+      <span *ngIf="loading">
+        Processing...
+      </span>
+
+    </button>
+
+    <p class="security-note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      <strong>Powered by Stripe</strong> - Your payment is secure
+    </p>
+  </div>
+
+</div>

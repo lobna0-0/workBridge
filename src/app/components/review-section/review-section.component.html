@@ -1,0 +1,156 @@
+<div class="reviews-section">
+
+  <!-- Toast -->
+  <div *ngIf="toast" class="toast" [class.success]="toast.type === 'success'" [class.error]="toast.type === 'error'">
+    <svg *ngIf="toast.type === 'success'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <svg *ngIf="toast.type === 'error'" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+    </svg>
+    {{ toast.message }}
+  </div>
+
+  <!-- Section Header -->
+  <div class="section-header">
+    <h3 class="section-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      Reviews
+      <span *ngIf="summary.total > 0" class="review-count">{{ summary.total }}</span>
+    </h3>
+    <button
+      *ngIf="showAddButton && projectCompleted"
+      class="btn-add-review"
+      (click)="openModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Leave Review
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner-green"></div>
+    <span>Loading reviews...</span>
+  </div>
+
+  <!-- Summary Card -->
+  <div *ngIf="!loading && summary.total > 0" class="summary-card">
+
+    <!-- Average -->
+    <div class="avg-section">
+      <div class="avg-number">{{ summary.average }}</div>
+      <div>
+        <app-rating-stars [value]="summary.average" [readonly]="true"></app-rating-stars>
+        <p class="avg-sub">{{ summary.total }} review{{ summary.total > 1 ? 's' : '' }}</p>
+      </div>
+    </div>
+
+    <!-- Distribution bars -->
+    <div class="distribution">
+      <div class="dist-row">
+        <span class="dist-label">All</span>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" [style.width.%]="100"></div>
+        </div>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="ratingFilter === 0"
+          (click)="ratingFilter = 0; currentPage = 0">
+          {{ summary.total }}
+        </button>
+      </div>
+
+      <div *ngFor="let d of summary.distribution" class="dist-row">
+        <span class="dist-label">{{ d.stars }}★</span>
+        <div class="dist-bar-wrap">
+          <div class="dist-bar" [style.width.%]="d.percent"></div>
+        </div>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="ratingFilter === d.stars"
+          (click)="ratingFilter = d.stars; currentPage = 0">
+          {{ d.count }}
+        </button>
+      </div>
+    </div>
+
+    <div class="rating-filter-note" *ngIf="ratingFilter > 0">
+      Showing {{ ratingFilter }}★ reviews only.
+    </div>
+
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && reviews.length === 0" class="empty-reviews">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.2">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <p>No reviews yet.</p>
+    <small *ngIf="showAddButton && projectCompleted">Be the first to leave a review!</small>
+  </div>
+
+  <!-- Review Cards -->
+  <div *ngIf="!loading && reviews.length > 0" class="reviews-list">
+    <app-review-card
+      *ngFor="let review of pagedReviews"
+      [review]="review"
+      [canEdit]="canEditReview(review)"
+      [canDelete]="canDeleteReview(review)"
+      (onEdit)="openModal($event)"
+      (onDelete)="confirmDelete($event.id!)">
+    </app-review-card>
+  </div>
+
+  <!-- Pagination -->
+  <div *ngIf="totalPages > 1" class="pagination">
+    <button class="page-btn" [disabled]="currentPage === 0" (click)="currentPage = currentPage - 1">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+    <span class="page-info">{{ currentPage + 1 }} / {{ totalPages }}</span>
+    <button class="page-btn" [disabled]="currentPage === totalPages - 1" (click)="currentPage = currentPage + 1">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div *ngIf="deleteConfirmId" class="delete-overlay" (click)="cancelDelete()">
+    <div class="delete-box" (click)="$event.stopPropagation()">
+      <div class="delete-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </div>
+      <h4>Delete Review?</h4>
+      <p>This action cannot be undone.</p>
+        <div class="delete-actions">
+          <button class="btn-cancel-del" (click)="cancelDelete()">Keep It</button>
+          <button class="btn-confirm-del" (click)="deleteReviewConfirmed()">Yes, Delete</button>
+        </div>
+    </div>
+  </div>
+
+  <!-- Review Modal -->
+  <app-review-modal
+    [isOpen]="modalOpen"
+    [projectId]="projectId"
+    [revieweeId]="revieweeId"
+    [revieweeName]="revieweeName"
+    [isSubmitting]="isSubmitting"
+    [editReview]="editingReview"
+    (close)="closeModal()"
+    (submitted)="onSubmit($event)">
+  </app-review-modal>
+
+</div>

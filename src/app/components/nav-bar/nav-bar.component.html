@@ -1,0 +1,110 @@
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+
+    <!-- Logo -->
+    <a class="navbar-brand" routerLink="/home">
+      <span class="logo">W</span>
+      WorkBridge
+    </a>
+
+    <!-- Mobile Toggle -->
+    <button class="navbar-toggler" type="button"
+      data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+
+      <!-- Center Links -->
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/home" routerLinkActive="active">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/categories" routerLinkActive="active">Categories</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/find-work" routerLinkActive="active">Find Work</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/find-freelancers" routerLinkActive="active">Find Freelancers</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/how" routerLinkActive="active">How It Works</a>
+        </li>
+      </ul>
+
+
+      <!-- Right Side -->
+      <div class="d-flex align-items-center gap-2">
+<!-- <app-dark-mode-toggle></app-dark-mode-toggle> -->
+        <!-- NOT logged in -->
+        <ng-container *ngIf="!isLoggedIn">
+          <a class="btn-outline" routerLink="/login">Log In</a>
+          <a class="btn-primary" routerLink="/sign-up">Get Started</a>
+        </ng-container>
+
+        <!-- Logged in -->
+        <ng-container *ngIf="isLoggedIn">
+
+          <!-- Notifications bell button -->
+          <div class="notif-wrapper">
+          <button class="notif-btn" (click)="toggleNotifications()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notif-badge" *ngIf="notifComponent && notifComponent.unreadCount > 0">
+              {{ notifComponent.unreadCount }}
+            </span>
+          </button>
+
+          <app-notifications
+            #notifComponent
+            [isOpen]="showNotifications">
+          </app-notifications>
+        </div>
+        
+
+          <!-- Avatar Dropdown -->
+          <div class="dropdown">
+            <div class="avatar" data-bs-toggle="dropdown">
+              {{ userInitials }}
+            </div>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <span class="dropdown-item user-name-item">{{ userName }}</span>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" [routerLink]="dashboardRoute">
+                  <!-- Dashboard icon -->
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                  </svg>
+                  Dashboard
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" (click)="logout()" style="cursor:pointer">
+                  <!-- Logout icon -->
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                  </svg>
+                  Logout
+                </a>
+              </li>
+            </ul>
+          </div>
+
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</nav>

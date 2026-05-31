@@ -1,0 +1,150 @@
+<div class="payment-details-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      Back to Payments
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading payment details...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="error-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <p>{{ error }}</p>
+    <button class="retry-btn" (click)="loadPaymentDetails()">Retry</button>
+  </div>
+
+  <!-- Not Found -->
+  <div *ngIf="!loading && !payment && !error" class="empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+      <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+      <line x1="1" y1="10" x2="23" y2="10"></line>
+    </svg>
+    <h3>Payment not found</h3>
+    <button class="retry-btn" (click)="goBack()">Go Back</button>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading && payment" class="details-container">
+
+    <!-- Status Banner -->
+    <div class="status-banner" [ngClass]="payment.status">
+      <div class="banner-icon">
+        <svg *ngIf="payment.status === 'paid'" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <svg *ngIf="payment.status === 'pending'" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div class="banner-text">
+        <h2>{{ payment.status === 'paid' ? 'Payment Successful' : 'Payment Pending' }}</h2>
+        <p>{{ payment.status === 'paid' ? 'This payment was completed successfully.' : 'Awaiting payment confirmation.' }}</p>
+      </div>
+      <div class="banner-amount">${{ (payment.amount || 0).toLocaleString() }}</div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="details-grid">
+
+      <div class="detail-card">
+        <h3 class="detail-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+          Payment Information
+        </h3>
+        <div class="detail-rows">
+          <div class="detail-row">
+            <span class="detail-label">Payment ID</span>
+            <span class="detail-value mono">#{{ payment.id }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="status-badge" [ngClass]="payment.status">{{ payment.status | titlecase }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Amount</span>
+            <span class="detail-value green">${{ (payment.amount || 0).toLocaleString() }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Date</span>
+            <span class="detail-value">{{ formatDate(payment.created_at) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <h3 class="detail-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          Related Info
+        </h3>
+        <div class="detail-rows">
+          <div class="detail-row">
+            <span class="detail-label">Project ID</span>
+            <span class="detail-value mono">#{{ payment.project_id || 'N/A' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Client ID</span>
+            <span class="detail-value mono">#{{ payment.client_id || 'N/A' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Freelancer ID</span>
+            <span class="detail-value mono">#{{ payment.freelancer_id || 'N/A' }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Stripe Info -->
+    <div class="stripe-card" *ngIf="payment.stripe_payment_intent">
+      <div class="stripe-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        Stripe Payment Intent
+      </div>
+      <code class="stripe-id">{{ payment.stripe_payment_intent }}</code>
+    </div>
+
+    <!-- Actions -->
+    <div class="detail-actions">
+      <button class="btn-refresh" (click)="loadPaymentDetails()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <polyline points="1 20 1 14 7 14"></polyline>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36M20.49 15a9 9 0 0 1-14.85 3.36"></path>
+        </svg>
+        Refresh
+      </button>
+      <button class="btn-delete" (click)="deletePayment()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+        Delete Payment
+      </button>
+    </div>
+
+  </div>
+</div>

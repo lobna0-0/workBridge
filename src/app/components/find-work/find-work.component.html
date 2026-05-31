@@ -1,0 +1,246 @@
+<div class="find-work-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Find Work</h1>
+      <p>Discover projects that match your skills and interests</p>
+    </div>
+
+    <div class="header-stat">
+      <span class="stat-num">{{ filteredJobs.length || 0 }}</span>
+      <span class="stat-lbl">projects found</span>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls-bar">
+
+    <!-- SEARCH -->
+    <div class="search-wrap">
+
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+
+      <input
+        type="text"
+        placeholder="Search by title, skill or keyword..."
+        [(ngModel)]="searchQuery"
+        (input)="filterJobs()" />
+
+      <button
+        *ngIf="searchQuery"
+        class="clear-search"
+        (click)="searchQuery=''; filterJobs()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters-row">
+
+      <select [(ngModel)]="selectedCategory"
+              (change)="filterJobs()"
+              class="filter-sel">
+
+        <option value="All Categories">All Categories</option>
+       <option *ngFor="let cat of categories" [value]="cat.name">
+        {{ cat.name }}
+      </option>
+
+      </select>
+
+      <select [(ngModel)]="selectedBudget"
+              (change)="filterJobs()"
+              class="filter-sel">
+
+        <option value="All Budgets">All Budgets</option>
+        <option *ngFor="let b of budgets" [value]="b">{{ b }}</option>
+
+      </select>
+
+      <select [(ngModel)]="sortBy"
+              (change)="filterJobs()"
+              class="filter-sel">
+
+        <option value="newest">Newest First</option>
+        <option value="oldest">Oldest First</option>
+        <option value="budget_high">Highest Budget</option>
+        <option value="budget_low">Lowest Budget</option>
+
+      </select>
+
+      <button class="clear-btn"
+        *ngIf="searchQuery || selectedCategory !== 'All Categories' || selectedBudget !== 'All Budgets'"
+        (click)="searchQuery=''; selectedCategory='All Categories'; selectedBudget='All Budgets'; filterJobs()">
+
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+
+        Clear
+
+      </button>
+
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="!filteredJobs.length" class="empty-state">
+
+    <svg width="50" height="50" viewBox="0 0 24 24" fill="none"
+         stroke="#9ca3af" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+
+    <h3>No projects found</h3>
+    <p>Try adjusting your filters or search terms</p>
+
+    <button class="btn-reset"
+      (click)="searchQuery=''; selectedCategory='All Categories'; selectedBudget='All Budgets'; filterJobs()">
+      Reset Filters
+    </button>
+
+  </div>
+
+  <!-- JOBS -->
+  <!-- JOBS -->
+<div class="jobs-grid" *ngIf="filteredJobs.length">
+
+  <div *ngFor="let job of paginatedJobs" class="job-card">
+
+    <!-- TOP -->
+    <div class="card-top">
+
+      <span class="job-category-badge">
+        {{ job.category || 'General' }}
+      </span>
+
+      <button class="save-btn"
+              (click)="toggleSave(job, $event)"
+              [class.saved]="job.saved">
+
+        <svg width="15" height="15" viewBox="0 0 24 24"
+             [attr.fill]="job.saved ? '#f59e0b' : 'none'"
+             stroke="currentColor" stroke-width="2">
+
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+
+        </svg>
+
+      </button>
+
+    </div>
+
+    <!-- TITLE -->
+    <h2 class="job-title" (click)="viewDetails(job)">
+      {{ job.title }}
+    </h2>
+
+    <p class="job-desc">
+      {{ (job.description || '') | slice:0:140 }}
+      {{ (job.description || '').length > 140 ? '...' : '' }}
+    </p>
+
+    <!-- META -->
+    <div class="meta-pills">
+
+      <span class="pill budget">
+        {{ job.budget }}
+      </span>
+
+      <span class="pill" *ngIf="job.duration">
+        {{ job.duration }}
+      </span>
+
+      <span class="pill" *ngIf="job.location">
+        {{ job.location }}
+      </span>
+
+    </div>
+
+    <!-- SKILLS -->
+    <div class="skills-row" *ngIf="job.skills?.length">
+
+      <span *ngFor="let skill of job.skills | slice:0:5"
+            class="skill-tag">
+        {{ skill }}
+      </span>
+
+      <span *ngIf="job.skills.length > 5"
+            class="skill-tag more">
+        +{{ job.skills.length - 5 }}
+      </span>
+
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="card-actions">
+
+      <button
+        class="btn-apply"
+        [disabled]="!isFreelancer"
+        [class.disabled-btn]="!isFreelancer"
+        [title]="
+          isClient
+            ? 'Clients cannot apply for jobs'
+            : isAdmin
+            ? 'Admins cannot apply for jobs'
+            : ''
+        "
+        (click)="isFreelancer && applyNow(job)">
+
+        Apply Now
+
+      </button>
+
+      <button
+        class="btn-details"
+        [disabled]="!isFreelancer"
+        [class.disabled-btn]="!isFreelancer"
+        [title]="
+          isClient
+            ? 'Clients cannot see details for jobs'
+            : isAdmin
+            ? 'Admins cannot see details for jobs'
+            : ''
+        "
+        (click)="isFreelancer && viewDetails(job)">
+
+        Details
+
+    </button>
+
+    </div>
+
+    <!-- DEADLINE -->
+    <span
+      *ngIf="isDeadlinePassed(job.deadline)"
+      class="expired-tag">
+
+      Deadline Passed
+
+    </span>
+
+  </div>
+
+</div>
+
+<!-- PAGINATION -->
+<app-pagination
+  [totalItems]="filteredJobs.length"
+  [pageSize]="pageSize"
+  [currentPage]="jobsPage"
+  (pageChange)="jobsPage = $event">
+</app-pagination>
+
+</div>

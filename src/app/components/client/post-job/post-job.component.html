@@ -1,0 +1,300 @@
+<div class="post-job-page">
+
+  <!-- HEADER -->
+  <div class="page-title">
+
+    <div>
+      <h1>Post a Job</h1>
+      <p>Describe your project and find the perfect freelancer</p>
+    </div>
+
+    <button class="cancel-btn" (click)="cancel()">
+
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2">
+
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+
+      </svg>
+
+      Cancel
+    </button>
+
+  </div>
+
+  <!-- SUCCESS -->
+  <div *ngIf="successMessage" class="alert success">
+
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2">
+
+      <polyline points="20 6 9 17 4 12"></polyline>
+
+    </svg>
+
+    {{ successMessage }}
+
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="errorMessage" class="alert error">
+
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2">
+
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+
+    </svg>
+
+    {{ errorMessage }}
+
+  </div>
+
+  <!-- FORM -->
+  <form #jobForm="ngForm" (ngSubmit)="submitJob(jobForm)" class="job-form">
+
+    <div class="form-grid">
+
+      <!-- LEFT -->
+      <div class="form-left">
+
+        <!-- TITLE -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Job Title <span class="required">*</span>
+          </label>
+
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="job.title"
+            #title="ngModel"
+            required
+            minlength="10"
+            maxlength="100"
+            class="form-input"
+            placeholder="React Developer for E-commerce Platform" />
+
+          <p *ngIf="title.invalid && title.touched" class="error-text">
+            Title must be at least 10 characters
+          </p>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Project Description <span class="required">*</span>
+          </label>
+
+          <textarea
+            name="description"
+            [(ngModel)]="job.description"
+            #description="ngModel"
+            required
+            minlength="50"
+            maxlength="2000"
+            rows="6"
+            class="form-input textarea"
+            placeholder="Describe your project in detail...">
+          </textarea>
+
+          <p *ngIf="description.invalid && description.touched" class="error-text">
+            Description must be at least 50 characters
+          </p>
+
+        </div>
+
+        <!-- SKILLS (IMPROVED) -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Required Skills <span class="required">*</span>
+          </label>
+
+          <div class="skill-input-wrap">
+
+            <input
+              type="text"
+              [(ngModel)]="skillInput"
+              name="skillInput"
+              class="form-input"
+              placeholder="Type skill and press Enter"
+              (keydown)="onSkillKeydown($event)" />
+
+            <button type="button"
+                    class="add-skill-btn"
+                    (click)="addSkill()">
+              Add
+            </button>
+
+          </div>
+
+          <!-- SKILLS LIST -->
+          <div class="skills-list" *ngIf="skills.length > 0">
+
+            <span *ngFor="let skill of skills"
+                  class="skill-tag">
+
+              {{ skill }}
+
+              <button type="button"
+                      (click)="removeSkill(skill)"
+                      class="remove-skill">
+
+                <svg width="12" height="12" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2">
+
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+
+                </svg>
+
+              </button>
+
+            </span>
+
+          </div>
+
+          <p *ngIf="skills.length === 0 && jobForm.submitted"
+             class="error-text">
+            Add at least one skill
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+      <div class="form-right">
+
+        <!-- CATEGORY -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Category <span class="required">*</span>
+          </label>
+
+          <select
+            name="category"
+            [(ngModel)]="job.category_id"
+            #category="ngModel"
+            required
+            class="form-input select">
+
+            <option value="" disabled>Select category</option>
+
+            <option *ngFor="let cat of categories"
+                    [value]="cat.id">
+              {{ cat.name }}
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- BUDGET -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Budget (USD) <span class="required">*</span>
+          </label>
+
+          <input
+            type="number"
+            name="budget"
+            [(ngModel)]="job.budget"
+            #budget="ngModel"
+            required
+            min="10"
+            class="form-input"
+            placeholder="5000" />
+
+        </div>
+
+        <!-- DURATION -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Project Duration <span class="required">*</span>
+          </label>
+
+          <select
+            name="duration"
+            [(ngModel)]="job.duration"
+            #duration="ngModel"
+            required
+            class="form-input select">
+
+            <option value="" disabled>Select duration</option>
+
+            <option *ngFor="let d of durations"
+                    [value]="d">
+              {{ d }}
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- DEADLINE -->
+        <div class="form-group">
+
+          <label class="form-label">
+            Deadline <span class="required">*</span>
+          </label>
+
+          <input
+            type="date"
+            name="deadline"
+            [(ngModel)]="job.deadline"
+            #deadline="ngModel"
+            required
+            [min]="getTomorrowDate()"
+            class="form-input" />
+
+        </div>
+
+        <!-- LOCATION -->
+        <div class="form-group">
+
+          <label class="form-label">Location</label>
+
+          <input
+            type="text"
+            name="location"
+            [(ngModel)]="job.location"
+            class="form-input"
+            placeholder="Remote / City" />
+
+        </div>
+
+        <!-- SUBMIT -->
+        <button type="submit"
+                class="submit-btn"
+                [disabled]="isLoading">
+
+          <svg width="16" height="16" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="2">
+
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+
+          </svg>
+
+          Post Job
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </form>
+
+</div>

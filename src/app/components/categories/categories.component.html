@@ -1,0 +1,100 @@
+<div class="categories-page">
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1 class="hero-title">Browse Categories</h1>
+      <p class="hero-subtitle">
+        Find the perfect freelancer across {{ totalCategories }}+ skill categories
+      </p>
+      <div class="search-bar">
+        <span class="search-icon">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </span>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search categories..."
+          [(ngModel)]="searchQuery"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Row -->
+  <section class="stats-row">
+    <div class="stat-card">
+      <span class="stat-number">{{ formatCount(totalFreelancers) }}+</span>
+      <span class="stat-label">Active freelancers</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number">{{ formatCount(totalJobs) }}+</span>
+      <span class="stat-label">Jobs posted</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-number">{{ totalCategories }}+</span>
+      <span class="stat-label">Skill categories</span>
+    </div>
+  </section>
+
+  <!-- Filter Bar -->
+  <section class="filter-bar">
+    <button
+      *ngFor="let filter of filters"
+      class="filter-chip"
+      [class.active]="activeFilter === filter.value"
+      (click)="setFilter(filter.value)"
+    >
+      {{ filter.label }}
+    </button>
+  </section>
+
+  <!-- Category Grid -->
+  <section class="category-grid">
+    <div
+      *ngIf="filteredCategories.length === 0"
+      class="empty-state"
+    >
+      <div class="empty-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M8 11h6"/>
+        </svg>
+      </div>
+      <p>No categories match your search.</p>
+    </div>
+
+      <div
+        *ngFor="let category of filteredCategories; let i = index"
+        class="category-card"
+        [style.animation-delay]="i * 40 + 'ms'"
+        (click)="navigateToFreelancers(category)"
+      >
+        <div
+          class="card-icon"
+          [style.background]="category.accentColor"
+        >
+          <div [innerHTML]="getSafeIconSvg(category.iconPath, category.textColor)"></div>
+        </div>
+
+        <h3 class="card-title">{{ category.name }}</h3>
+        <p class="card-desc">{{ category.description }}</p>
+
+        <span
+          class="card-badge"
+          [style.background]="category.accentColor"
+          [style.color]="category.textColor"
+        >
+          {{ formatCount(category.freelancerCount) }} freelancers
+        </span>
+
+        <div class="card-arrow">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </div>
+      </div>
+  </section>
+
+</div>

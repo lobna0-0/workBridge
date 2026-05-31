@@ -1,0 +1,485 @@
+<div class="home-page">
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        Trusted by 15,000+ clients worldwide
+      </div>
+
+      <h1 class="hero-title">
+        Find the perfect
+        <span class="highlight">freelancer</span>
+        for any project
+      </h1>
+
+      <p class="hero-subtitle">
+        Connect with top-rated professionals. Post a job, receive proposals,
+        and hire the best talent — all in one place.
+      </p>
+
+      <!-- Search -->
+      <div class="hero-search">
+        <div class="search-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            placeholder="Search for skills, projects, or freelancers..."
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="search()" />
+        </div>
+        <button class="search-btn" (click)="search()">Search</button>
+      </div>
+
+      <!-- Popular tags -->
+      <div class="popular-tags">
+        <span class="tag-label">Popular:</span>
+        <span class="tag" (click)="goToFindWork()">React Developer</span>
+        <span class="tag" (click)="goToFindWork()">UI/UX Designer</span>
+        <span class="tag" (click)="goToFindWork()">Node.js</span>
+        <span class="tag" (click)="goToFindWork()">Python</span>
+        <span class="tag" (click)="goToFindWork()">WordPress</span>
+      </div>
+
+      <!-- Hero Buttons -->
+      <div class="hero-buttons">
+        <button class="btn-primary" (click)="goToFindFreelancers()">
+          Find Freelancers
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+        <button class="btn-secondary" (click)="goToFindWork()">Browse Jobs</button>
+      </div>
+    </div>
+
+    <!-- Hero Visual -->
+    <div class="hero-visual">
+      <div class="hero-card card-1">
+        <div class="hc-avatar">SC</div>
+        <div>
+          <p class="hc-name">Sarah Chen</p>
+          <p class="hc-role">Full-Stack Developer</p>
+        </div>
+        <span class="hc-rate">$85/hr</span>
+      </div>
+      <div class="hero-card card-2">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        <span>Project delivered on time!</span>
+      </div>
+      <div class="hero-card card-3">
+        <p class="hc-stat-value">50K+</p>
+        <p class="hc-stat-label">Active Freelancers</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TRUSTED BY STRIP ===== -->
+  <section class="trusted-by-section">
+    <div class="container">
+      <p class="trusted-label">Trusted by leading companies worldwide</p>
+      <div class="trusted-logos">
+        <span *ngFor="let logo of trustedBy" class="trusted-logo">{{ logo }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STATS SECTION ===== -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div *ngFor="let stat of stats" class="stat-item">
+          <span class="stat-value">{{ stat.value }}</span>
+          <span class="stat-label">{{ stat.label }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORIES SECTION ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Browse by Category</h2>
+        <p>Find the right talent for every type of project</p>
+      </div>
+      <div class="categories-grid">
+        <div class="category-card" (click)="goToCategory('Web Development')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </div>
+          <h4>Web Development</h4>
+          <p>2,840 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('UI/UX Design')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"></line><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"></line><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"></line><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"></line></svg>
+          </div>
+          <h4>UI/UX Design</h4>
+          <p>1,230 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('Mobile Development')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+          </div>
+          <h4>Mobile Development</h4>
+          <p>980 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('Data Science')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </div>
+          <h4>Data Science</h4>
+          <p>750 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('DevOps')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          </div>
+          <h4>DevOps & Cloud</h4>
+          <p>620 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('Writing')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          </div>
+          <h4>Content Writing</h4>
+          <p>1,100 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('Marketing')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+          </div>
+          <h4>Digital Marketing</h4>
+          <p>890 jobs</p>
+        </div>
+        <div class="category-card" (click)="goToCategory('Video')">
+          <div class="cat-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+          </div>
+          <h4>Video & Animation</h4>
+          <p>540 jobs</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED JOBS ===== -->
+  <section class="section featured-jobs-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Featured Jobs</h2>
+        <p>Hand-picked projects with top clients</p>
+      </div>
+      <div class="featured-jobs-grid">
+        <div *ngFor="let job of featuredJobs" class="featured-job-card">
+          <div class="fj-header">
+            <h4 class="fj-title">{{ job.title }}</h4>
+            <span *ngIf="job.urgent" class="fj-urgent">Urgent</span>
+          </div>
+          <div class="fj-meta">
+            <span class="fj-budget">{{ job.budget }}</span>
+            <span class="fj-duration">{{ job.duration }}</span>
+          </div>
+          <div class="fj-skills">
+            <span *ngFor="let skill of job.skills" class="skill-tag">{{ skill }}</span>
+          </div>
+          <div class="fj-footer">
+            <div class="fj-client">
+              <span class="fj-client-name">{{ job.client }}</span>
+              <div class="fj-client-rating">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>{{ job.rating }} ({{ job.reviews }})</span>
+              </div>
+            </div>
+            <button class="fj-btn" (click)="goToFindWork()">Apply Now</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-footer">
+        <button class="btn-outline" (click)="goToFindWork()">
+          Browse All Jobs
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section class="section hiw-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>How It Works</h2>
+        <p>Get started in just a few simple steps</p>
+      </div>
+      <div class="hiw-grid">
+        <div class="hiw-card">
+          <div class="hiw-number">01</div>
+          <div class="hiw-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+          </div>
+          <h3>Post a Job</h3>
+          <p>Describe your project requirements, set your budget, and post it for free.</p>
+        </div>
+        <div class="hiw-arrow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-number">02</div>
+          <div class="hiw-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <h3>Review Proposals</h3>
+          <p>Receive proposals from skilled freelancers and review their profiles.</p>
+        </div>
+        <div class="hiw-arrow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-number">03</div>
+          <div class="hiw-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <h3>Hire & Collaborate</h3>
+          <p>Accept the best proposal and start working with real-time chat.</p>
+        </div>
+        <div class="hiw-arrow">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </div>
+        <div class="hiw-card">
+          <div class="hiw-number">04</div>
+          <div class="hiw-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+          </div>
+          <h3>Pay Securely</h3>
+          <p>Release payment only when you're 100% satisfied with the work.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES SECTION ===== -->
+  <section class="section features-section">
+    <div class="container">
+      <div class="features-layout">
+        <div class="features-text">
+          <h2>Why thousands choose WorkBridge</h2>
+          <p>We built a platform that puts quality, security, and simplicity first — for both clients and freelancers.</p>
+          <div class="features-list">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              </div>
+              <div>
+                <h4>{{ features[0].title }}</h4>
+                <p>{{ features[0].description }}</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <div>
+                <h4>{{ features[1].title }}</h4>
+                <p>{{ features[1].description }}</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              </div>
+              <div>
+                <h4>{{ features[2].title }}</h4>
+                <p>{{ features[2].description }}</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </div>
+              <div>
+                <h4>{{ features[3].title }}</h4>
+                <p>{{ features[3].description }}</p>
+              </div>
+            </div>
+          </div>
+          <button class="btn-primary" (click)="goToSignUp()">
+            Get Started Free
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+        <div class="features-visual">
+          <div class="fv-card">
+            <div class="fv-header">
+              <span class="fv-dot green"></span>
+              <span class="fv-dot yellow"></span>
+              <span class="fv-dot red"></span>
+            </div>
+            <div class="fv-row">
+              <div class="fv-avatar">SC</div>
+              <div>
+                <p class="fv-name">Sarah Chen</p>
+                <p class="fv-role">Full-Stack Developer</p>
+              </div>
+              <span class="fv-badge">Available</span>
+            </div>
+            <div class="fv-stats">
+              <div class="fv-stat">
+                <span class="fv-stat-val">4.9</span>
+                <span class="fv-stat-lbl">Rating</span>
+              </div>
+              <div class="fv-stat">
+                <span class="fv-stat-val">89</span>
+                <span class="fv-stat-lbl">Projects</span>
+              </div>
+              <div class="fv-stat">
+                <span class="fv-stat-val">98%</span>
+                <span class="fv-stat-lbl">Success</span>
+              </div>
+            </div>
+            <div class="fv-skills">
+              <span>React</span><span>Node.js</span><span>AWS</span>
+            </div>
+            <div class="fv-actions">
+              <button class="fv-btn-primary">Contact</button>
+              <button class="fv-btn-secondary">View Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED FREELANCERS ===== -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Top Rated Freelancers</h2>
+        <p>Work with the best professionals on the platform</p>
+      </div>
+      <div class="freelancers-grid">
+        <div *ngFor="let f of freelancers" class="freelancer-card">
+          <div class="fc-top">
+            <div class="fc-avatar-wrap">
+              <div class="fc-avatar">{{ f.initials }}</div>
+              <span class="fc-dot" [ngClass]="{ 'online': f.online }"></span>
+            </div>
+            <div>
+              <h4 class="fc-name">{{ f.name }}</h4>
+              <p class="fc-title">{{ f.title }}</p>
+            </div>
+          </div>
+          <div class="fc-rating">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+            <span>{{ f.rating }}</span>
+            <span class="fc-reviews">({{ f.reviews }})</span>
+            <span class="fc-rate">{{ f.rate }}</span>
+          </div>
+          <div class="fc-skills">
+            <span *ngFor="let s of f.skills" class="skill-tag">{{ s }}</span>
+          </div>
+          <button class="fc-btn" (click)="goToFindFreelancers()">View Profile</button>
+        </div>
+      </div>
+      <div class="section-footer">
+        <button class="btn-outline" (click)="goToFindFreelancers()">
+          Browse All Freelancers
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TESTIMONIALS ===== -->
+  <section class="section testimonials-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>What our users say</h2>
+        <p>Thousands of clients and freelancers trust WorkBridge every day</p>
+      </div>
+      <div class="testimonials-grid">
+        <div *ngFor="let t of testimonials" class="testimonial-card">
+          <div class="t-stars">
+            <svg *ngFor="let s of getStars(t.rating)" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </div>
+          <p class="t-text">"{{ t.text }}"</p>
+          <div class="t-author">
+            <div class="t-avatar">{{ t.initials }}</div>
+            <div>
+              <p class="t-name">{{ t.name }}</p>
+              <p class="t-role">{{ t.role }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA SECTION ===== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2>Ready to get started?</h2>
+        <p>Join 50,000+ freelancers and clients already using WorkBridge</p>
+        <div class="cta-buttons">
+          <button class="btn-white" (click)="goToSignUp()">
+            Start as a Client
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+          <button class="btn-outline-white" (click)="goToSignUp()">Apply as Freelancer</button>
+        </div>
+        <p class="cta-note">Free to join. No hidden fees.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+

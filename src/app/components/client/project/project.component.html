@@ -1,0 +1,411 @@
+<div class="projects-page">
+
+  <!-- Header -->
+  <div class="page-title">
+    <div>
+      <h1>My Projects</h1>
+      <p>Manage projects, review submissions and track progress.</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="hasError" class="error-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <p>Failed to load projects.</p>
+    <button class="retry-btn" (click)="retryLoad()">Retry</button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar" *ngIf="!hasError">
+    <div class="search-input">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" placeholder="Search projects or freelancers..."
+        [(ngModel)]="searchTerm" (input)="filterProjects()" />
+    </div>
+    <select [(ngModel)]="statusFilter" (change)="filterProjects()" class="filter-select">
+      <option value="">All Status</option>
+      <option value="open">Open</option>
+      <option value="in_progress">In Progress</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="isLoading" class="projects-grid">
+    <div *ngFor="let _ of [1,2,3,4]" class="project-card skeleton-card">
+      <div class="skeleton-row">
+        <div class="skeleton-avatar"></div>
+        <div style="flex:1">
+          <div class="skeleton-text" style="width:60%"></div>
+          <div class="skeleton-text short" style="width:40%"></div>
+        </div>
+      </div>
+      <div class="skeleton-text" style="margin:12px 0"></div>
+      <div class="skeleton-text short"></div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading && !hasError">
+
+    <!-- Empty -->
+    <div *ngIf="filteredProjects.length === 0" class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+      </svg>
+      <p>No projects found.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div *ngIf="filteredProjects.length > 0" class="tabs">
+      <button class="tab" [class.active]="currentTab === 'overview'" (click)="switchTab('overview')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        Overview
+      </button>
+      <button class="tab" [class.active]="currentTab === 'submissions'" (click)="switchTab('submissions')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        Submissions
+        <span *ngIf="pendingSubmissionsCount() > 0" class="tab-badge">{{ pendingSubmissionsCount() }}</span>
+      </button>
+    </div>
+
+    <!-- ===== OVERVIEW TAB ===== -->
+  <div *ngIf="currentTab === 'overview'">
+
+  <div class="projects-grid">
+    <div *ngFor="let project of paginatedOverviewProjects"
+      class="project-card"
+      [class.is-editing]="project.editing">
+
+        <!-- Card Header -->
+        <div class="card-top">
+          <div class="project-avatar">{{ project.initials }}</div>
+          <div class="header-info">
+            <h3 class="project-title" *ngIf="!project.editing">{{ project.title }}</h3>
+            <input *ngIf="project.editing" [(ngModel)]="project.tempTitle" class="title-edit-input" placeholder="Project title" />
+            <p class="project-freelancer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              {{ project.freelancer }}
+            </p>
+          </div>
+          <span class="status-badge" [ngClass]="project.status">
+            {{ project.status === 'in_progress' ? 'In Progress' : (project.status | titlecase) }}
+          </span>
+        </div>
+
+        <!--  Edit Form -->
+        <div *ngIf="project.editing" class="edit-form">
+          <div class="edit-grid">
+            <div class="form-group">
+              <label>Budget ($)</label>
+              <input type="number" [(ngModel)]="project.tempBudget" class="edit-input" placeholder="Budget" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Deadline</label>
+              <input type="date" [(ngModel)]="project.tempDeadline" class="edit-input" />
+            </div>
+          </div>
+          <!--  Status selector  -->
+          <div class="form-group">
+            <label>Status</label>
+            <select [(ngModel)]="project.tempStatus" class="edit-input">
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea [(ngModel)]="project.tempDescription" class="edit-textarea" rows="3" placeholder="Project description..."></textarea>
+          </div>
+          <div class="edit-actions">
+            <button class="btn-save" (click)="saveUpdate(project)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Save Changes
+            </button>
+            <button class="btn-cancel-edit" (click)="toggleEdit(project)">Cancel</button>
+          </div>
+        </div>
+
+        <!--  Progress Section -->
+        <div *ngIf="!project.editing" class="progress-section">
+          <div class="progress-header">
+            <span class="progress-label">Progress</span>
+            <span class="progress-pct">{{ project.progress }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="project.progress"
+              [style.background]="project.status === 'completed' ? '#1d4ed8' : project.status === 'cancelled' ? '#ef4444' : '#33c581'">
+            </div>
+          </div>
+          <!-- Progress Steps -->
+          <div class="progress-steps">
+            <div class="step" [class.done]="project.status !== 'open'" [class.active]="project.status === 'open'">
+              <div class="step-dot"></div><span>Posted</span>
+            </div>
+            <div class="step-line" [class.done]="project.status === 'in_progress' || project.status === 'completed'"></div>
+            <div class="step" [class.done]="project.status === 'completed'" [class.active]="project.status === 'in_progress'">
+              <div class="step-dot"></div><span>In Progress</span>
+            </div>
+            <div class="step-line" [class.done]="project.status === 'completed'"></div>
+            <div class="step" [class.done]="project.status === 'completed'">
+              <div class="step-dot"></div><span>Completed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Meta -->
+        <div *ngIf="!project.editing" class="project-meta">
+          <div class="meta-item">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span>${{ project.budget.toLocaleString() }}</span>
+          </div>
+          <div class="meta-item">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span [ngClass]="{'urgent-text': project.daysLeft <= 3 && project.status !== 'completed'}">
+              {{ project.daysLeft > 0 ? project.daysLeft + ' days left' : 'Deadline passed' }}
+            </span>
+          </div>
+          <!-- Pending submissions badge -->
+          <div class="meta-item" *ngIf="project.submissions.length > 0">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span style="color:#d97706">{{ project.submissions.length }} submission{{ project.submissions.length > 1 ? 's' : '' }}</span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div *ngIf="!project.editing" class="card-actions">
+          <button class="btn-chat" (click)="openChat(project.id)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Chat
+          </button>
+
+          <button *ngIf="project.status === 'open'" class="btn-proposals" (click)="viewProposals(project.id)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+            </svg>
+            View Proposals
+          </button>
+
+          <button *ngIf="project.status !== 'completed' && project.status !== 'cancelled'" class="btn-edit" (click)="toggleEdit(project)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Edit
+          </button>
+
+          <button *ngIf="project.status === 'completed'" class="btn-pay" (click)="payNow(project.id)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+              <line x1="1" y1="10" x2="23" y2="10"></line>
+            </svg>
+            Pay Now
+          </button>
+        </div>
+
+
+        <!-- Reviews (submission happens after client approves & project becomes completed) -->
+      <!-- Reviews Button -->
+<div class="review-toggle">
+  <button class="btn-review-toggle" (click)="openReview(project)">
+    Reviews
+    <span>▼</span>
+  </button>
+</div>
+
+      </div>
+    </div>
+    <app-pagination
+  *ngIf="filteredProjects.length > overviewPageSize"
+  [currentPage]="overviewPage"
+  [totalItems]="filteredProjects.length"
+  [pageSize]="overviewPageSize"
+  (pageChange)="onOverviewPageChange($event)">
+</app-pagination>
+</div>
+
+    <!-- ===== SUBMISSIONS TAB ===== -->
+    <div *ngIf="currentTab === 'submissions'">
+
+  <div class="submissions-view">
+
+
+      <div *ngIf="!hasSubmissions()" class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <p>No submissions received yet. Freelancers will submit their work here.</p>
+      </div>
+
+      <div *ngFor="let project of paginatedSubmissionProjects">
+        <div *ngIf="project.submissions.length > 0 || project.submissionLoading" class="project-submission-block">
+
+          <!-- Project Header -->
+          <div class="submission-project-header">
+            <div class="proj-avatar">{{ project.initials }}</div>
+            <div>
+              <h3>{{ project.title }}</h3>
+              <p>{{ project.freelancer }}</p>
+            </div>
+            <span class="status-badge" [ngClass]="project.status">
+              {{ project.status === 'in_progress' ? 'In Progress' : (project.status | titlecase) }}
+            </span>
+          </div>
+
+          <!-- Loading -->
+          <div *ngIf="project.submissionLoading" class="sub-loading">
+            <span class="spinner-sm"></span> Loading submissions...
+          </div>
+
+          <!-- Submission Cards -->
+          <div *ngFor="let sub of project.submissions" class="submission-card"
+            [class.pending]="sub.status === 'pending'"
+            [class.approved]="sub.status === 'approved'"
+            [class.rejected]="sub.status === 'rejected'"
+            [class.updating]="updatingSubmissionId === sub.id">
+
+            <div class="sub-header">
+              <div class="sub-date">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                {{ sub.created_at | date:'MMM d, yyyy' }}
+              </div>
+              <span class="sub-status-badge" [ngClass]="sub.status">
+                {{ sub.status | titlecase }}
+              </span>
+            </div>
+
+            <p class="sub-message" *ngIf="sub.message">{{ sub.message }}</p>
+
+            <a class="file-link" [href]="sub.file_url" target="_blank" rel="noopener">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              View Submitted File
+            </a>
+
+            <div class="sub-actions" *ngIf="sub.status === 'pending'">
+              <button class="btn-approve"
+                [class.loading]="updatingSubmissionId === sub.id"
+                [disabled]="updatingSubmissionId !== null"
+                (click)="approveSubmission(sub.id!, project.id, project.freelancerId)">
+                <svg *ngIf="updatingSubmissionId !== sub.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span *ngIf="updatingSubmissionId === sub.id" class="spinner-sm"></span>
+                Approve & Complete
+              </button>
+              <button class="btn-reject"
+                [class.loading]="updatingSubmissionId === sub.id"
+                [disabled]="updatingSubmissionId !== null"
+                (click)="rejectSubmission(sub.id!, project.freelancerId, project.title)">
+                <svg *ngIf="updatingSubmissionId !== sub.id" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                <span *ngIf="updatingSubmissionId === sub.id" class="spinner-sm"></span>
+                Request Revision
+              </button>
+            </div>
+
+            <!-- Already actioned -->
+            <div *ngIf="sub.status === 'approved'" class="actioned approved-msg">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Submission approved — project completed
+            </div>
+            <div *ngIf="sub.status === 'rejected'" class="actioned rejected-msg">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+              </svg>
+              Revision requested — awaiting resubmission
+            </div>
+
+          </div>
+
+          <!-- No submissions for this project -->
+          <div *ngIf="!project.submissionLoading && project.submissions.length === 0" class="no-subs">
+            <p>No submissions yet for this project.</p>
+          </div>
+
+        </div>
+      </div>
+      
+    </div>
+    <app-pagination
+  *ngIf="projectsWithSubmissions.length > submissionsPageSize"
+  [currentPage]="submissionsPage"
+  [totalItems]="projectsWithSubmissions.length"
+  [pageSize]="submissionsPageSize"
+  (pageChange)="onSubmissionsPageChange($event)">
+</app-pagination>
+
+  </div>
+  <!-- REVIEWS MODAL OVERLAY -->
+<div class="review-overlay" *ngIf="selectedProjectForReview" (click)="closeReview()">
+  
+  <div class="review-modal" (click)="$event.stopPropagation()">
+
+    <div class="review-header">
+      <h3>Reviews - {{ selectedProjectForReview.title }}</h3>
+      <button class="close-btn" (click)="closeReview()">✕</button>
+    </div>
+
+    <app-reviews-section
+      [projectId]="selectedProjectForReview.id"
+      [revieweeId]="selectedProjectForReview.freelancerId"
+      [revieweeName]="selectedProjectForReview.freelancer"
+      [showAddButton]="true"
+      [projectCompleted]="true">
+    </app-reviews-section>
+
+  </div>
+</div>
+</div>

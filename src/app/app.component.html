@@ -1,0 +1,43 @@
+<!-- Navbar العادي -->
+<app-nav-bar *ngIf="showNavbar"></app-nav-bar>
+
+<app-alert
+  [visible]="dialogState.visible"
+  [mode]="dialogState.mode"
+  [title]="dialogState.title"
+  [message]="dialogState.message"
+  [type]="dialogState.type"
+  [confirmText]="dialogState.confirmText"
+  [cancelText]="dialogState.cancelText"
+  [placeholder]="dialogState.placeholder || ''"
+  [promptValue]="dialogState.value || ''"
+
+  (close)="alertService.close()"
+  (confirm)="alertService.confirm($event)"
+  (cancel)="alertService.cancel()"
+>
+</app-alert>
+
+<!-- Dashboard/Header -->
+<header *ngIf="showHeader" class="dashboard-global-header">
+
+  <a routerLink="/home" class="back-home">
+    ← Back to Home
+  </a>
+
+  <div class="brand">
+    <div class="logo">W</div>
+    <span class="brand-text">WorkBridge</span>
+  </div>
+
+</header>
+
+<router-outlet></router-outlet>
+
+<!-- Dark mode toggle (global) -->
+<!-- <div class="wb-darkmode-toggle-wrap" *ngIf="showNavbar">
+  <app-dark-mode-toggle></app-dark-mode-toggle>
+</div> -->
+
+<!-- Footer -->
+<app-footer *ngIf="showNavbar"></app-footer>

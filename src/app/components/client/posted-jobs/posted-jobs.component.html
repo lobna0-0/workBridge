@@ -1,0 +1,159 @@
+<div class="table-container">
+
+  <div class="page-title">
+    <div>
+      <h1>Posted Jobs</h1>
+      <p>Your open job postings and received proposals.</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="hasError" class="error-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <p>Unable to load posted jobs.</p>
+    <button class="retry-btn" (click)="retryLoad()">Retry</button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="table-toolbar">
+    <div class="search-input">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        placeholder="Search jobs..."
+        [(ngModel)]="searchTerm"
+        (input)="filterJobs()" />
+    </div>
+    <select [(ngModel)]="statusFilter" (change)="filterJobs()" class="filter-select">
+      <option value="">All Status</option>
+      <option value="open">Open</option>
+      <option value="in_progress">In Progress</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+    <!-- ✅ emits to parent instead of routing -->
+    <button class="action-btn primary" (click)="onPostJob()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Post New Job
+    </button>
+  </div>
+
+  <div class="pagination-meta">
+    <div *ngIf="totalJobs > 0" class="pagination-summary">
+      Showing {{ startItem }} - {{ endItem }} of {{ totalJobs }} jobs
+    </div>
+    <div *ngIf="totalJobs > 0" class="page-size-select">
+      <label for="posted-jobs-page-size">Rows:</label>
+      <select id="posted-jobs-page-size" [value]="pageSize" (change)="onPageSizeChange($event)">
+        <option *ngFor="let option of pageSizeOptions" [value]="option">{{ option }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+
+    <table class="data-table" *ngIf="!isLoading">
+      <thead>
+        <tr>
+          <th>Job Title</th>
+          <th>Budget</th>
+          <th>Status</th>
+          <th>Proposals</th>
+          <th>Deadline</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="filteredJobs.length === 0">
+          <td colspan="6" class="empty-row">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <p>No jobs posted yet.</p>
+            <button class="empty-link-btn" (click)="onPostJob()">Post your first job</button>
+          </td>
+        </tr>
+        <tr *ngFor="let job of paginatedJobs">
+          <td>
+            <div class="table-user">
+              <div class="table-avatar">{{ job.initials }}</div>
+              <span>{{ job.title }}</span>
+            </div>
+          </td>
+          <td class="text-green">{{ job.budget }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="job.status">
+              {{ job.status === 'in_progress' ? 'In Progress' : (job.status | titlecase) }}
+            </span>
+          </td>
+          <td>
+            <span class="proposal-badge">
+              {{ job.proposalCount }} {{ job.proposalCount === 1 ? 'proposal' : 'proposals' }}
+            </span>
+          </td>
+          <td>
+            <span [ngClass]="{'urgent-text': job.daysLeft <= 3, 'normal-text': job.daysLeft > 3}">
+              {{ job.daysLeft > 0 ? job.daysLeft + ' days left' : 'Expired' }}
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button
+                class="icon-btn info"
+                (click)="viewProposals(job.id)"
+                title="View Proposals">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </button>
+              <button
+                class="icon-btn danger"
+                (click)="deleteJob(job.id)"
+                title="Cancel Job">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <!-- Pagination -->
+<app-pagination
+  *ngIf="filteredJobs.length > pageSize"
+  [currentPage]="currentPage"
+  [totalItems]="filteredJobs.length"
+  [pageSize]="pageSize"
+  (pageChange)="onPageChange($event)">
+</app-pagination>
+
+    <!-- Skeleton -->
+    <div *ngIf="isLoading" class="skeleton-table">
+      <div class="skeleton-row-item" *ngFor="let i of [1,2,3,4,5]">
+        <div class="skeleton-avatar"></div>
+        <div class="skeleton-text"></div>
+        <div class="skeleton-text short"></div>
+        <div class="skeleton-text short"></div>
+        <div class="skeleton-text short"></div>
+        <div class="skeleton-actions"></div>
+      </div>
+    </div>
+
+  </div>
+</div>

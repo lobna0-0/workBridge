@@ -1,0 +1,67 @@
+<div *ngIf="isOpen" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="modal-head">
+      <div>
+        <h3>{{ editReview ? 'Edit Review' : 'Leave a Review' }}</h3>
+        <p>Share your experience with <strong>{{ revieweeName }}</strong></p>
+      </div>
+      <button class="close-btn" (click)="closeModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Rating -->
+    <div class="field">
+      <label class="field-label">Your Rating <span class="req">*</span></label>
+      <div class="rating-area">
+        <app-rating-stars
+          [value]="rating"
+          [showLabel]="true"
+          (ratingChange)="onRatingChange($event)">
+        </app-rating-stars>
+        <span class="rating-hint" *ngIf="rating === 0">Click to rate</span>
+      </div>
+      <p *ngIf="ratingError && touched" class="field-error">{{ ratingError }}</p>
+    </div>
+
+    <!-- Comment -->
+    <div class="field">
+      <label class="field-label">
+        Your Review <span class="req">*</span>
+        <span class="char-count" [class.warn]="comment.length > 450">{{ comment.length }}/500</span>
+      </label>
+      <textarea
+        class="field-textarea"
+        [(ngModel)]="comment"
+        (blur)="touched = true"
+        placeholder="Describe your experience working with this freelancer — quality, communication, deadlines..."
+        rows="5"
+        maxlength="500"
+        [class.error]="commentError && touched">
+      </textarea>
+      <p *ngIf="commentError && touched" class="field-error">{{ commentError }}</p>
+    </div>
+
+    <!-- Actions -->
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="closeModal()" [disabled]="isSubmitting">Cancel</button>
+      <button class="btn-submit" (click)="submit()" [disabled]="isSubmitting">
+        <span *ngIf="!isSubmitting">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          {{ editReview ? 'Update Review' : 'Submit Review' }}
+        </span>
+        <span *ngIf="isSubmitting" class="submitting">
+          <span class="spinner"></span> Submitting...
+        </span>
+      </button>
+    </div>
+
+  </div>
+</div>

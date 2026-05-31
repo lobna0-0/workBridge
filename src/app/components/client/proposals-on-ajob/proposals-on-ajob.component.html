@@ -1,0 +1,68 @@
+<div class="proposals-container">
+  <div class="header">
+    <button class="back-btn" (click)="goBack()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      Back to Posted Jobs
+    </button>
+    <h2>Proposals for "{{ jobTitle }}" <span class="count">({{ proposals.length }})</span></h2>
+  </div>
+
+  <div *ngIf="loading" class="loading">Loading proposals...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error && proposals.length === 0" class="no-proposals">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+      <polyline points="14 2 14 8 20 8"></polyline>
+    </svg>
+    <p>No proposals received yet.</p>
+  </div>
+
+  <div class="proposals-list">
+    <div *ngFor="let proposal of proposals" class="proposal-card" [ngClass]="{'accepted': proposal.status === 'accepted'}">
+
+      <div class="proposal-header">
+        <div class="freelancer-info">
+          <div class="avatar">{{ (proposal.freelancer_name | slice:0:1) | uppercase }}</div>
+          <div class="info">
+            <h4>{{ proposal.freelancer_name }}</h4>
+            <span class="bid">${{ proposal.bid_amount | number }} · {{ proposal.delivery_time }} days delivery</span>
+          </div>
+        </div>
+        <div class="status" [ngClass]="proposal.status">
+          {{ proposal.status | titlecase }}
+        </div>
+      </div>
+
+      <div class="proposal-body">
+        <p class="cover-letter">{{ proposal.cover_letter }}</p>
+        <div class="proposal-meta">Submitted {{ proposal.created_at }}</div>
+      </div>
+
+      <div class="proposal-actions" *ngIf="proposal.status === 'pending'">
+        <button class="accept-btn" (click)="acceptProposal(proposal)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Accept
+        </button>
+        <button class="reject-btn" (click)="rejectProposal(proposal.id)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          Reject
+        </button>
+      </div>
+      <button *ngIf="proposal.status === 'accepted'" class="chat-accepted" (click)="openChat(proposal)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Open Chat
+      </button>
+    </div>
+  </div>
+</div>

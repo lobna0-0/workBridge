@@ -1,0 +1,267 @@
+<!-- Loading -->
+<div *ngIf="loading" class="loading-container">
+  <div class="loading-spinner"></div>
+  <p>Loading job details...</p>
+</div>
+
+<!-- Error -->
+<div *ngIf="error && !loading" class="error-container">
+  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="8" x2="12" y2="12"></line>
+    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+  </svg>
+  <p>{{ error }}</p>
+  <button class="btn-retry" (click)="loadJob()">Try Again</button>
+</div>
+
+<!-- Main Content -->
+<div *ngIf="!loading && !error && job" class="job-details-container">
+
+  <!-- Header -->
+  <div class="job-header">
+    <div class="header-main">
+      <div class="header-top">
+        <span class="category-badge">{{ job.category }}</span>
+        <div class="header-actions">
+          <button class="btn-save" (click)="toggleSaved()" [class.saved]="isSaved">
+            <svg *ngIf="!isSaved" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <svg *ngIf="isSaved" width="16" height="16" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            {{ isSaved ? 'Saved' : 'Save' }}
+          </button>
+          <button class="btn-share" (click)="shareJob()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            Share
+          </button>
+        </div>
+      </div>
+
+      <h1 class="job-title">{{ job.title }}</h1>
+
+      <!-- Meta Pills -->
+      <div class="job-meta">
+        <div class="meta-pill budget">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          {{ formatBudget(job.budget) }}
+        </div>
+        <div class="meta-pill" *ngIf="job.duration">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          {{ job.duration }}
+        </div>
+        <div class="meta-pill" *ngIf="job.location">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          {{ job.location }}
+        </div>
+        <div class="meta-pill proposals">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+          {{ job.proposalsCount }} proposals
+        </div>
+        <div class="meta-pill urgent" *ngIf="job.deadline && getDaysLeft(job.deadline) <= 5">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          </svg>
+          {{ getDaysLeft(job.deadline) }} days left
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="header-cta">
+
+      <button class="btn-report" (click)="reportProject()" [disabled]="submittingReport">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        {{ submittingReport ? 'Reporting...' : 'Report' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab" [class.active]="currentTab === 'overview'" (click)="setTab('overview')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      Overview
+    </button>
+    <button class="tab" [class.active]="currentTab === 'description'" (click)="setTab('description')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="17" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line>
+        <line x1="21" y1="14" x2="3" y2="14"></line><line x1="17" y1="18" x2="3" y2="18"></line>
+      </svg>
+      Description
+    </button>
+    <button class="tab" [class.active]="currentTab === 'skills'" (click)="setTab('skills')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+      Skills
+      <span *ngIf="job.skills.length" class="tab-count">{{ job.skills.length }}</span>
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  <div class="tab-content">
+
+    <!-- OVERVIEW -->
+    <div *ngIf="currentTab === 'overview'" class="overview-tab">
+
+      <!-- Client Card -->
+      <div class="section-card" *ngIf="clientInfo">
+        <h3 class="section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          About the Client
+        </h3>
+        <div class="client-card">
+          <div class="client-avatar">
+            {{ (clientInfo.name || clientInfo.username || 'C').charAt(0).toUpperCase() }}
+          </div>
+          <div class="client-details">
+            <h4>{{ clientInfo.name || clientInfo.username }}</h4>
+            <p class="client-bio" *ngIf="clientInfo.bio">{{ clientInfo.bio }}</p>
+            <div class="client-stats">
+              <span *ngIf="clientInfo.total_hired">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>
+                </svg>
+                {{ clientInfo.total_hired }} hired
+              </span>
+              <span *ngIf="clientInfo.rating">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b" stroke="#f59e0b" stroke-width="1">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                {{ clientInfo.rating.toFixed(1) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reviews for the client (freelancer-rated clients) + leave review when project completed -->
+        <div style="margin-top: 16px;">
+          <app-reviews-section
+            *ngIf="clientUserId && job?.id"
+            [projectId]="job!.id"
+            [revieweeId]="clientUserId"
+            [revieweeName]="clientInfo.name || 'Client'"
+            [showAddButton]="true"
+            [projectCompleted]="job.status === 'completed'">
+          </app-reviews-section>
+        </div>
+      </div>
+
+      <!-- Job Summary -->
+      <div class="section-card">
+        <h3 class="section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+          </svg>
+          Project Summary
+        </h3>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Budget</span>
+            <span class="summary-value green">{{ formatBudget(job.budget) }}</span>
+          </div>
+          <div class="summary-item" *ngIf="job.duration">
+            <span class="summary-label">Duration</span>
+            <span class="summary-value">{{ job.duration }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Location</span>
+            <span class="summary-value">{{ job.location || 'Remote' }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Proposals</span>
+            <span class="summary-value">{{ job.proposalsCount }}</span>
+          </div>
+          <div class="summary-item" *ngIf="job.deadline">
+            <span class="summary-label">Deadline</span>
+            <span class="summary-value" [class.urgent-val]="getDaysLeft(job.deadline) <= 5">
+              {{ getDaysLeft(job.deadline) }} days left
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Skills</span>
+            <span class="summary-value">{{ job.skills.length }} required</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DESCRIPTION -->
+    <div *ngIf="currentTab === 'description'" class="description-tab">
+      <div class="section-card">
+        <h3 class="section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="17" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line>
+            <line x1="21" y1="14" x2="3" y2="14"></line><line x1="17" y1="18" x2="3" y2="18"></line>
+          </svg>
+          Job Description
+        </h3>
+        <div *ngIf="job.description" class="description-body">{{ job.description }}</div>
+        <div *ngIf="!job.description" class="empty-state">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+            <line x1="17" y1="10" x2="3" y2="10"></line><line x1="21" y1="6" x2="3" y2="6"></line>
+          </svg>
+          <p>No description provided.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SKILLS -->
+    <div *ngIf="currentTab === 'skills'" class="skills-tab">
+      <div class="section-card">
+        <h3 class="section-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          Required Skills
+        </h3>
+        <div *ngIf="job.skills.length" class="skills-grid">
+          <div *ngFor="let skill of job.skills" class="skill-chip">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            {{ skill }}
+          </div>
+        </div>
+        <div *ngIf="!job.skills.length" class="empty-state">
+          <p>No specific skills required.</p>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+</div>

@@ -1,0 +1,84 @@
+<div class="modal-overlay" *ngIf="visible" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        Report {{ type === 'project' ? 'Project' : (reportedRole === 'client' ? 'Client' : (reportedRole === 'freelancer' ? 'Freelancer' : 'User')) }}
+      </h3>
+      <button class="close-btn" (click)="onClose()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="target-info" *ngIf="targetName">
+        <span class="target-label">Reporting:</span>
+        <span class="target-value">{{ targetName }}</span>
+      </div>
+
+      <div class="login-warning" *ngIf="!isLoggedIn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <span>You must be logged in to submit a report. Please <a routerLink="/login">log in</a> first.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="reason">Reason for reporting</label>
+        <select id="reason" [(ngModel)]="reason" class="form-select" [disabled]="!isLoggedIn || isSubmitting">
+          <option value="" disabled selected>Select a reason...</option>
+          <option *ngFor="let r of reasons" [value]="r">{{ r }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea
+          id="description"
+          [(ngModel)]="description"
+          rows="4"
+          placeholder="Please describe the issue in detail..."
+          class="form-textarea"
+          [disabled]="!isLoggedIn || isSubmitting"
+        ></textarea>
+        <span class="char-count">{{ description.length || 0 }} characters</span>
+      </div>
+
+      <div class="alert success" *ngIf="submitSuccess">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        Report submitted successfully! Thank you for your feedback.
+      </div>
+
+      <div class="alert error" *ngIf="submitError">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+        {{ errorMessage }}
+      </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="onClose()">Cancel</button>
+      <button
+        class="btn-submit"
+        (click)="onSubmit()"
+        [disabled]="!isLoggedIn || isSubmitting"
+      >
+        <span *ngIf="isSubmitting" class="spinner"></span>
+        {{ isSubmitting ? 'Submitting...' : 'Submit Report' }}
+      </button>
+    </div>
+</div>

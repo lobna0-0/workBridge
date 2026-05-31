@@ -1,0 +1,174 @@
+<div class="earnings-page">
+
+  <!-- Page Title -->
+  <div class="page-title">
+    <h1>My Earnings</h1>
+    <p>Overview of your payments and income.</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="hasError" class="error-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+    <p>Unable to load earnings. Please try again.</p>
+    <button class="retry-btn" (click)="retryLoad()">Retry</button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="earnings-stats" *ngIf="!hasError">
+    <div class="stat-card" [class.loading]="isLoading">
+      <div class="stat-header">
+        <span class="stat-label">Total Earnings</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+      </div>
+      <div class="stat-value">
+        <span *ngIf="!isLoading">${{ totalEarnings.toLocaleString() }}</span>
+        <div *ngIf="isLoading" class="skeleton-text"></div>
+      </div>
+      <div class="stat-sub">Lifetime income</div>
+    </div>
+
+    <div class="stat-card" [class.loading]="isLoading">
+      <div class="stat-header">
+        <span class="stat-label">This Month</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      </div>
+      <div class="stat-value">
+        <span *ngIf="!isLoading">${{ thisMonthEarnings.toLocaleString() }}</span>
+        <div *ngIf="isLoading" class="skeleton-text"></div>
+      </div>
+      <div class="stat-sub">{{ isLoading ? '' : 'Earned this month' }}</div>
+    </div>
+
+    <div class="stat-card" [class.loading]="isLoading">
+      <div class="stat-header">
+        <span class="stat-label">Pending</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+      </div>
+      <div class="stat-value">
+        <span *ngIf="!isLoading">${{ pendingEarnings.toLocaleString() }}</span>
+        <div *ngIf="isLoading" class="skeleton-text"></div>
+      </div>
+      <div class="stat-sub">Awaiting payment</div>
+    </div>
+  </div>
+  <div class="withdrawal-section">
+  <div class="card">
+
+    <h3>Withdraw Earnings</h3>
+
+    <div class="balance">
+      Available Balance: ${{ availableBalance }}
+    </div>
+
+    <input
+      type="number"
+      [(ngModel)]="withdrawAmount"
+      placeholder="Enter amount"
+    />
+
+    <input
+      type="text"
+      [(ngModel)]="accountDetails"
+      placeholder="Account / PayPal / IBAN"
+    />
+
+    <button (click)="requestWithdrawal()">
+      Request Withdrawal
+    </button>
+
+    <p *ngIf="withdrawMessage" class="msg">
+      {{ withdrawMessage }}
+    </p>
+
+  </div>
+</div>
+
+  <!-- Payment History -->
+  <div class="payment-history" *ngIf="!hasError">
+    <div class="card">
+      <div class="card-header">
+        <h3>Payment History</h3>
+      </div>
+
+      <!-- Payments List -->
+<div *ngIf="!isLoading">
+
+  <div *ngIf="payments.length === 0" class="empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+      <line x1="1" y1="10" x2="23" y2="10"></line>
+    </svg>
+
+    <p>No payments yet.</p>
+
+    <a routerLink="/freelancer/find-work" class="empty-link">
+      Find Work
+    </a>
+  </div>
+
+  <!-- Payment Item -->
+  <div
+    *ngFor="let payment of paginatedEarnings"
+    class="payment-item"
+  >
+    <div class="payment-info">
+
+      <div class="payment-header">
+        <span class="payment-title">
+          Project #{{ payment.projectId }}
+        </span>
+
+        <span
+          class="payment-status"
+          [class.paid]="payment.status === 'paid'"
+          [class.pending]="payment.status === 'pending'"
+        >
+          {{ payment.status === 'paid' ? 'Paid' : 'Pending' }}
+        </span>
+      </div>
+
+      <div class="payment-meta">
+        <span class="payment-date">
+          {{ payment.date }}
+        </span>
+      </div>
+
+    </div>
+
+    <div class="payment-amount">
+
+  <div class="final-amount">
+    {{ payment.amount }}
+  </div>
+
+  <small class="fee-info">
+    Fee: ${{ payment.platformFee }}
+  </small>
+
+</div>
+  </div>
+
+</div>
+
+<!-- Pagination -->
+<app-pagination
+  *ngIf="!isLoading && payments.length > earningsPageSize"
+  [currentPage]="earningsPage"
+  [totalItems]="payments.length"
+  [pageSize]="earningsPageSize"
+  (pageChange)="onEarningsPageChange($event)">
+</app-pagination>
+      <div *ngIf="isLoading">
+        <div *ngFor="let _ of [1,2,3,4]" class="payment-item skeleton-row">
+          <div class="skeleton-info" style="flex:1">
+            <div class="skeleton-text" style="width:50%"></div>
+            <div class="skeleton-text short" style="width:30%"></div>
+          </div>
+          <div class="skeleton-text" style="width:80px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+

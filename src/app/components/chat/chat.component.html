@@ -1,0 +1,121 @@
+<div class="chat-page">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="other-avatar" [style.background]="stringToColor(otherUserName)">
+        <img *ngIf="otherUserImage" [src]="otherUserImage" [alt]="otherUserName" />
+        <span *ngIf="!otherUserImage">{{ getUserInitial(otherUserName) }}</span>
+      </div>
+      <div class="chat-header-info">
+        <h3>{{ otherUserName || 'Loading...' }}</h3>
+        <span class="online-status">
+          <span class="online-dot"></span> Online
+        </span>
+      </div>
+    </div>
+    <div class="chat-header-right">
+      <span class="project-id">
+        <span>Project #{{ projectId }}</span>
+        <span *ngIf="projectTitle" class="project-title"> • {{ projectTitle }}</span>
+      </span>
+
+    </div>
+  </div>
+
+  <!-- Messages area -->
+  <div class="messages-area">
+    <div *ngIf="notificationIndicator" class="in-chat-alert">
+      New message
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-msgs">
+      <div class="spinner-sm"></div>
+      <span>Loading messages...</span>
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!loading && messages.length === 0" class="empty-chat">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <p>No messages yet. Say hello! 👋</p>
+    </div>
+
+    <!-- Message list -->
+    <div *ngFor="let msg of messages; let i = index" class="msg-wrapper">
+
+      <!-- Date separator -->
+      <div *ngIf="shouldShowDateSeparator(i)" class="date-separator">
+        <span>{{ formatDateSeparator(msg.created_at || '') }}</span>
+      </div>
+
+      <!-- Message bubble -->
+      <div class="msg-row" [ngClass]="isMyMessage(msg) ? 'mine' : 'theirs'">
+
+        <!-- Other user avatar -->
+        <div class="msg-avatar-wrap" *ngIf="!isMyMessage(msg)">
+          <div *ngIf="shouldShowAvatar(i)"
+            class="msg-avatar" [style.background]="stringToColor(otherUserName)">
+            <img *ngIf="getAvatarUrl(msg)" [src]="getAvatarUrl(msg)!" [alt]="otherUserName" />
+            <span *ngIf="!getAvatarUrl(msg)">{{ getUserInitial(otherUserName) }}</span>
+          </div>
+          <div *ngIf="!shouldShowAvatar(i)" class="msg-avatar-gap"></div>
+        </div>
+
+        <!-- Bubble -->
+        <div class="msg-bubble-wrap">
+          <span *ngIf="shouldShowName(i)" class="msg-sender-name">{{ getDisplayName(msg) }}</span>
+            <div class="msg-bubble" [ngClass]="{'temp': (msg?.id?.toString?.() || '').startsWith('temp')}">
+            <p class="msg-text">{{ msg.content }}</p>
+            <div class="msg-meta">
+              <span class="msg-time">{{ formatTime(msg.created_at) }}</span>
+              <span *ngIf="isMyMessage(msg)" class="msg-seen">
+                <svg *ngIf="msg.is_read" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2.5">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <svg *ngIf="!msg.is_read" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Typing indicator -->
+    <div *ngIf="isTyping" class="typing-indicator">
+      <div class="typing-avatar" [style.background]="stringToColor(otherUserName)">
+        {{ getUserInitial(otherUserName) }}
+      </div>
+      <div class="typing-bubble">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div #messagesEnd></div>
+  </div>
+
+  <!-- Input area -->
+  <div class="chat-input-area">
+    <textarea
+      #messageInput
+      class="chat-input"
+      [(ngModel)]="newMessage"
+      (keydown)="onEnter($event)"
+      (input)="adjustTextareaHeight($event); onTyping()"
+      placeholder="Type a message..."
+      rows="1">
+    </textarea>
+    <button class="send-btn" (click)="send()" [disabled]="!newMessage.trim()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+
+</div>

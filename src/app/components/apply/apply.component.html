@@ -1,0 +1,378 @@
+<div class="apply-container">
+
+  <!-- Header -->
+  <div class="apply-header">
+    <button class="back-btn" type="button" (click)="goBack()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      Back
+    </button>
+    <div>
+      <h1>Submit Your Proposal</h1>
+      <p *ngIf="project">For: <strong>{{ project?.title }}</strong></p>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="messages?.length" class="messages">
+    <div *ngFor="let msg of messages" class="message error">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+      {{ msg }}
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div *ngIf="showSuccess" class="success-state">
+    <div class="success-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h3>Proposal Submitted!</h3>
+    <p>Redirecting to your proposals...</p>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div *ngIf="loading" class="skeleton-section">
+    <div class="skeleton-row">
+      <div class="sk-avatar"></div>
+      <div style="flex:1">
+        <div class="sk-line long"></div>
+        <div class="sk-line medium"></div>
+      </div>
+    </div>
+    <div class="sk-line medium"></div>
+    <div class="sk-line short"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="error-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="15" y1="9" x2="9" y2="15"></line>
+      <line x1="9" y1="9" x2="15" y2="15"></line>
+    </svg>
+    <h3>Failed to load project</h3>
+    <p>{{ error }}</p>
+    <button type="button" class="btn-retry" (click)="loadProject()">Retry</button>
+  </div>
+
+  <!-- Project Summary Banner -->
+  <div *ngIf="project && !loading" class="project-summary">
+    <div class="project-summary-left">
+      <h2>{{ project?.title }}</h2>
+      <div class="project-meta">
+        <span class="meta-pill budget">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          Budget: ${{ project?.budget || 0 }}
+        </span>
+        <span class="meta-pill" *ngIf="project?.location">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          {{ project.location }}
+        </span>
+        <span class="meta-pill competing">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+          {{ project?.proposals_count || 0 }} proposals
+        </span>
+      </div>
+    </div>
+    <!-- Bid recommendation -->
+    <div class="bid-rec" *ngIf="minRecommendedBid > 0">
+      <p class="rec-label">Recommended Bid</p>
+      <p class="rec-range">${{ minRecommendedBid }} – ${{ maxRecommendedBid }}</p>
+      <span class="rec-badge" [ngClass]="bidCompetitiveness">{{ bidCompetitiveness | titlecase }} Competition</span>
+    </div>
+  </div>
+
+  <!-- Steps indicator -->
+  <div class="steps" *ngIf="project && !loading && !showSuccess">
+    <div class="step" [class.active]="true">
+      <div class="step-dot active"></div>
+      <span>Cover Letter</span>
+    </div>
+    <div class="step-line active"></div>
+    <div class="step" [class.active]="(bidAmount || 0) > 0 || (hourlyRate || 0) > 0">
+      <div class="step-dot" [class.active]="(bidAmount || 0) > 0 || (hourlyRate || 0) > 0"></div>
+      <span>Pricing</span>
+    </div>
+    <div class="step-line" [class.active]="formValid"></div>
+    <div class="step" [class.active]="formValid">
+      <div class="step-dot" [class.active]="formValid"></div>
+      <span>Review</span>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <form *ngIf="project && !loading && !error && !showSuccess"
+    #proposalForm="ngForm"
+    (ngSubmit)="applyToJob()"
+    class="apply-form">
+
+    <!-- ===== COVER LETTER ===== -->
+    <div class="form-section">
+      <div class="section-header">
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          Cover Letter
+        </h2>
+        <p>Tell the client why you're the best fit <span class="req">(min 50 chars)</span></p>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="rich-toolbar">
+        <button type="button" class="toolbar-btn bold" (click)="formatText('bold')" title="Bold">B</button>
+        <button type="button" class="toolbar-btn italic" (click)="formatText('italic')" title="Italic">I</button>
+        <div class="toolbar-divider"></div>
+        <select class="template-select" [(ngModel)]="selectedTemplate" name="selectedTemplate">
+          <option *ngFor="let t of templates; let i = index" [value]="i">Template {{ i + 1 }}</option>
+        </select>
+        <button type="button" class="toolbar-btn use-template" (click)="insertTemplate()">Use</button>
+      </div>
+
+      <!-- Letter Quality -->
+      <div class="letter-quality" *ngIf="letterCharCount > 0">
+        <span class="quality-label">Quality:</span>
+        <span class="quality-badge" [ngClass]="letterQuality">{{ letterQuality | titlecase }}</span>
+        <div class="quality-bar">
+          <div class="quality-progress" [ngClass]="letterQuality"
+            [style.width.%]="getQualityProgressPercent()"></div>
+        </div>
+      </div>
+
+      <!-- Editor -->
+      <div
+        contenteditable="true"
+        [attr.dir]="direction"
+        class="cover-letter-input"
+        (input)="onCoverInput($event)"
+        placeholder="Start writing your cover letter here...">
+      </div>
+
+      <div class="char-count" [class.warn]="letterCharCount < 50 && letterCharCount > 0">
+        {{ letterCharCount }}/5000
+        <span *ngIf="letterCharCount < 50 && letterCharCount > 0" class="min-note"> (min 50)</span>
+      </div>
+    </div>
+
+    <!-- ===== PRICING ===== -->
+    <div class="form-section">
+      <div class="section-header">
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          Pricing & Delivery
+        </h2>
+        <p>Set your rate and estimated delivery time</p>
+      </div>
+
+      <!-- Hourly toggle -->
+      <div class="toggle-row">
+        <label class="toggle-label">
+          <div class="toggle-switch" [class.on]="isHourly" (click)="isHourly = !isHourly; onBidToggle()">
+            <div class="toggle-knob"></div>
+          </div>
+          <span>{{ isHourly ? 'Hourly Rate' : 'Fixed Price' }}</span>
+        </label>
+      </div>
+
+      <div class="pricing-inputs">
+        <!-- Fixed price -->
+        <div class="input-group" *ngIf="!isHourly">
+          <label>Fixed Price <span class="req">*</span></label>
+          <div class="input-prefix">
+            <span class="prefix">$</span>
+            <input type="number" [(ngModel)]="bidAmount" name="bidAmount" min="1"
+              placeholder="{{ minRecommendedBid }}" (input)="computeFormValid()" />
+          </div>
+          <p class="input-hint" *ngIf="minRecommendedBid > 0">Suggested: ${{ minRecommendedBid }} – ${{ maxRecommendedBid }}</p>
+        </div>
+
+        <!-- Hourly rate -->
+        <div class="input-group" *ngIf="isHourly">
+          <label>Hourly Rate <span class="req">*</span></label>
+          <div class="input-prefix">
+            <span class="prefix">$</span>
+            <input type="number" [(ngModel)]="hourlyRate" name="hourlyRate" min="1"
+              placeholder="e.g. 50" (input)="computeFormValid()" />
+          </div>
+        </div>
+
+        <!-- Delivery days -->
+        <div class="input-group">
+          <label>Delivery Days <span class="req">*</span></label>
+          <div class="input-prefix">
+            <span class="prefix">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+            <input type="number" [(ngModel)]="deliveryTime" name="deliveryTime" min="1"
+              placeholder="e.g. 7" (input)="computeFormValid()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SKILLS ===== -->
+    <div class="form-section" *ngIf="projectSkills?.length">
+      <div class="section-header">
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          Relevant Skills
+        </h2>
+        <p>Select skills that match this project</p>
+      </div>
+      <div class="skills-matching">
+        <div *ngFor="let skill of projectSkills" class="skill-option"
+          (click)="toggleSkill(skill)" [class.selected]="isSkillSelected(skill)">
+          <svg *ngIf="isSkillSelected(skill)" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          {{ skill }}
+        </div>
+      </div>
+      <p class="matched-count" *ngIf="selectedSkills.length > 0">
+        ✓ {{ selectedSkills.length }} skill{{ selectedSkills.length > 1 ? 's' : '' }} selected
+      </p>
+    </div>
+
+    <!-- ===== ATTACHMENTS ===== -->
+    <div class="form-section">
+      <div class="section-header">
+        <h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+          </svg>
+          Attachments <span class="optional">(optional)</span>
+        </h2>
+        <p>Portfolio, resume, or relevant files — max 10MB each</p>
+      </div>
+
+      <label class="file-drop-label">
+        <input type="file" multiple (change)="onFileSelect($event)"
+          accept=".pdf,.doc,.docx,.jpg,.png,.zip" style="display:none" #fileInput />
+        <div class="file-drop-zone" (click)="fileInput.click()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <p>Click to upload files</p>
+          <span>PDF, DOC, JPG, PNG, ZIP — max 10MB</span>
+        </div>
+      </label>
+
+      <div class="attachments-list" *ngIf="attachments?.length">
+        <div class="attachment-item" *ngFor="let a of attachments; let i = index">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>{{ a.name }}</span>
+          <span class="file-size">({{ (a.size / 1024 / 1024).toFixed(1) }}MB)</span>
+          <button type="button" class="remove-btn" (click)="removeAttachment(i)">×</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ACTIONS ===== -->
+    <div class="form-actions">
+      <button type="button" class="btn-preview" (click)="previewProposal()"
+        [disabled]="isSubmitting || !formValid">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        Preview
+      </button>
+      <button type="button" class="btn-cancel" (click)="goBack()" [disabled]="isSubmitting">
+        Cancel
+      </button>
+      <button type="submit" class="btn-submit" [disabled]="isSubmitting || !formValid">
+        <span *ngIf="!isSubmitting">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2L11 13"></path>
+            <path d="M22 2L15 22 11 13 2 9l20-7z"></path>
+          </svg>
+          Submit Proposal
+        </span>
+        <span *ngIf="isSubmitting" class="submitting">
+          <span class="spinner"></span>
+          Submitting...
+        </span>
+      </button>
+    </div>
+
+  </form>
+
+  <!-- PREVIEW MODAL -->
+  <div *ngIf="previewMode" class="modal-overlay" (click)="previewMode = false">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Proposal Preview</h3>
+        <button class="modal-close" (click)="previewMode = false">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-section">
+          <label>Project</label>
+          <p>{{ project?.title }}</p>
+        </div>
+        <div class="preview-section">
+          <label>Cover Letter</label>
+          <p class="preview-cover">{{ coverLetter || '—' }}</p>
+        </div>
+        <div class="preview-row">
+          <div class="preview-section">
+            <label>Bid</label>
+            <p class="green">{{ isHourly ? '$' + (hourlyRate || 0) + '/hr' : '$' + (bidAmount || 0) }}</p>
+          </div>
+          <div class="preview-section">
+            <label>Delivery</label>
+            <p>{{ deliveryTime || 0 }} days</p>
+          </div>
+        </div>
+        <div class="preview-section" *ngIf="selectedSkills.length">
+          <label>Skills</label>
+          <div class="preview-skills">
+            <span *ngFor="let s of selectedSkills" class="skill-chip">{{ s }}</span>
+          </div>
+        </div>
+        <div class="preview-section" *ngIf="attachments.length">
+          <label>Attachments</label>
+          <p>{{ attachments.length }} file{{ attachments.length > 1 ? 's' : '' }}</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="previewMode = false">Edit</button>
+        <button class="btn-submit" (click)="applyToJob(); previewMode = false"
+          [disabled]="isSubmitting || !formValid">
+          Confirm & Submit
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

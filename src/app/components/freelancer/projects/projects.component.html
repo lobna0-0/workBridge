@@ -1,0 +1,223 @@
+<div class="projects-page">
+
+  <!-- Header -->
+  <div class="page-title">
+    <div>
+      <h1>My Projects</h1>
+      <p>Track your active and completed projects with submission status.</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="hasError" class="error-state">
+    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <p>Unable to load projects.</p>
+    <button class="retry-btn" (click)="retryLoad()">Retry</button>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs" *ngIf="!hasError">
+    <button
+      *ngFor="let f of statusFilters"
+      class="filter-tab"
+      [class.active]="statusFilter === f.key"
+      (click)="setFilter(f.key)">
+      {{ f.label }}
+      <span class="filter-count">{{ getProjectCount(f.key) }}</span>
+    </button>
+  </div>
+
+  <!-- Projects Grid -->
+  <div class="project-grid" *ngIf="!hasError && !isLoading">
+
+    <!-- Empty -->
+    <div *ngIf="filteredProjects.length === 0" class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+      </svg>
+      <p>No {{ statusFilter === 'all' ? '' : statusFilter.replace('_', ' ') }} projects found.</p>
+      <a routerLink="/freelancer/find-work" class="empty-link">Browse available jobs</a>
+    </div>
+
+    <div *ngFor="let project of paginatedProjects" class="project-card">
+
+      <!-- Card Header -->
+      <div class="card-header">
+        <div class="project-avatar">{{ project.initials }}</div>
+        <div class="header-info">
+          <h4 class="project-title">{{ project.title }}</h4>
+          <span class="project-client">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            {{ project.client }}
+          </span>
+        </div>
+        <span class="status-badge" [ngClass]="project.status">
+          {{ project.status === 'in_progress' ? 'In Progress' : (project.status | titlecase) }}
+        </span>
+      </div>
+
+      <!-- NEW Submission Status Badge -->
+      <div class="submission-status-badge" *ngIf="project.submissionStatus">
+        <span [ngClass]="'status-' + getSubmissionBadge(project.submissionStatus).class">
+          {{ getSubmissionBadge(project.submissionStatus).text }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      <p class="project-description" *ngIf="project.description">
+        {{ project.description | slice:0:120 }}{{ project.description.length > 120 ? '...' : '' }}
+      </p>
+
+      <!-- Progress Tracking Section -->
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            {{ getProgressLabel(project.status) }}
+          </span>
+          <span class="progress-percent">{{ project.progress }}%</span>
+        </div>
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="project.progress"
+            [style.background]="getProgressColor(project.status)">
+          </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+          <div class="step" [class.done]="project.status !== 'open'" [class.active]="project.status === 'open'">
+            <div class="step-dot"></div>
+            <span>Assigned</span>
+          </div>
+          <div class="step-line" [class.done]="project.status === 'in_progress' || project.status === 'completed'"></div>
+          <div class="step" [class.done]="project.status === 'completed'" [class.active]="project.status === 'in_progress'">
+            <div class="step-dot"></div>
+            <span>In Progress</span>
+          </div>
+          <div class="step-line" [class.done]="project.status === 'completed'"></div>
+          <div class="step" [class.done]="project.status === 'completed'">
+            <div class="step-dot"></div>
+            <span>Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meta -->
+      <div class="project-meta">
+        <div class="meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#33c581" stroke-width="2">
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span>{{ project.budget }}</span>
+        </div>
+        <div class="meta-item" *ngIf="project.deadline">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span [class.urgent]="getDaysLeft(project.deadline) <= 3 && project.status === 'in_progress'">
+            {{ getDaysLeft(project.deadline) > 0 ? getDaysLeft(project.deadline) + ' days left' : 'Deadline passed' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="card-actions">
+
+        <!-- Open projects — not yet started -->
+        <ng-container *ngIf="project.status === 'open'">
+          <div class="waiting-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Waiting to start
+          </div>
+        </ng-container>
+
+        <!-- In Progress — show submission status action -->
+        <ng-container *ngIf="project.status === 'in_progress'">
+          <button class="btn-chat" (click)="navigateToChat(project.id)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Chat with Client
+          </button>
+          <ng-container *ngIf="project.submissionStatus">
+            <button 
+              class="btn-secondary" 
+              *ngIf="project.submissionStatus === 'rejected'" 
+              (click)="resubmitWork(project.id)">
+                Resubmit
+            </button>
+            <button 
+                class="btn-view"
+                *ngIf="project.submissionStatus"
+                (click)="viewSubmission(project.id)">
+                View Submission
+            </button>
+          </ng-container>
+          <button *ngIf="!project.submissionStatus" class="btn-submit" (click)="submitWork(project.id)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Submit Work
+          </button>
+        </ng-container>
+
+        <!-- Completed -->
+        <ng-container *ngIf="project.status === 'completed'">
+          <div class="completed-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Project Completed ✓
+          </div>
+        </ng-container>
+
+      </div>
+    </div>
+  </div>
+
+  <app-pagination
+    [totalItems]="filteredProjects.length"
+    [pageSize]="pageSize"
+    [currentPage]="projectsPage"
+    (pageChange)="projectsPage = $event"
+  ></app-pagination>
+
+  <!-- Skeleton -->
+
+  <div class="project-grid" *ngIf="isLoading">
+    <div *ngFor="let _ of [1,2,3,4]" class="project-card skeleton-card">
+      <div class="card-header">
+        <div class="skeleton-avatar"></div>
+        <div style="flex:1">
+          <div class="skeleton-text" style="width:60%"></div>
+          <div class="skeleton-text short" style="width:40%"></div>
+        </div>
+      </div>
+      <div class="skeleton-text" style="width:100%"></div>
+      <div class="skeleton-text short" style="width:80%"></div>
+      <div class="skeleton-text" style="width:100%; height:6px; margin-top:12px;"></div>
+    </div>
+  </div>
+
+</div>

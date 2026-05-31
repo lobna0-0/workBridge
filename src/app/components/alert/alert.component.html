@@ -1,0 +1,60 @@
+<div class="alert-overlay" *ngIf="visible">
+
+  <div class="alert-box" [ngClass]="type">
+
+    <!-- HEADER -->
+    <div class="alert-header">
+
+      <h3>{{ title }}</h3>
+
+      <button
+        class="close-btn"
+        (click)="closeAlert()"
+      >
+        ✕
+      </button>
+
+    </div>
+
+    <!-- MESSAGE -->
+    <p class="alert-message">
+      {{ message }}
+    </p>
+
+    <!-- PROMPT -->
+    <div *ngIf="mode === 'prompt'" class="prompt-box">
+
+      <input
+        type="text"
+        [(ngModel)]="promptValue"
+        [placeholder]="placeholder"
+        class="prompt-input"
+      />
+
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="alert-actions">
+
+      <!-- CANCEL -->
+      <button
+        *ngIf="mode !== 'alert'"
+        class="cancel-btn"
+        (click)="cancelAlert()"
+      >
+        {{ cancelText }}
+      </button>
+
+      <!-- OK -->
+      <button
+        class="ok-btn"
+        (click)="confirmAlert()"
+      >
+        {{ confirmText }}
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
